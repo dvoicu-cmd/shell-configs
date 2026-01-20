@@ -1,0 +1,20 @@
+These are some notes on this project.
+
+https://www.youtube.com/watch?v=m8C0Cq9Uv9o
+
+KICKstart: It is a simple introduction to how to config neovim
+
+lsps -> languags server procesors. This is the stuff that services inteli sense for a language. You need to config them with 
+nvim needs to know the capabilities and those need to be set and
+mason -> the brew of lsps for nvim.
+
+
+Space -> the hot key for custom items/actions
+
+:Lazy -> The plugin manager
+
+BUFFERS:
+bn, bp, bd are buffer controls to switch between buffers (or tabs)
+e -> edit (ie start a new buffer)
+
+
