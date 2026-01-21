@@ -1,13 +1,8 @@
 -- TODO:
-
 change up any global variabels that are unnessistarly global.
-move all outside plugin configs into respective config = function() sections to prevent race conditions with lazy.
 clean up lsp config
-clean up lualine lsp. It's missing the counter for warnings and error counts.
 impliment a java lsp
 add more lsps: c, cpp, java, go, python,
-impliment
-research how to impliment project relatvitiy to id root of the project.
 
 
 -- DONE:
@@ -17,3 +12,5 @@ fix cookbook (kinda)
 add shortcuts enable disable relative lines
 Impliment a way to autoread edits made by opencode
 Put in seperate files you config and reorganize with out breaking implimentation 
+clean up lualine lsp. It's missing the counter for warnings and error counts.
+move all outside plugin configs into respective config = function() sections to prevent race conditions with lazy.

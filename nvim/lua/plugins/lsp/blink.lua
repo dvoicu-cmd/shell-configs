@@ -1,7 +1,8 @@
 return {
   'saghen/blink.cmp',
   dependencies = { 'rafamadriz/friendly-snippets' },
-  version = '1.*',
+  branch = "main",
+  --version = '1.*',
   build = 'cargo build --release', -- you must install rustup on the nightly build to compile the fuzzy alg in rust.
   opts = {
     -- Keybindings for autocompletions

@@ -21,6 +21,12 @@ return {
   -- Telescope configuration
   config = function()
     require('telescope').setup {
+      defaults = { previewer = false },
+      pickers = {
+        find_files = {
+          previewer = true,
+        },
+      },
       extensions = {
         ['ui-select'] = {
           require('telescope.themes').get_dropdown(),

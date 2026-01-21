@@ -14,28 +14,9 @@ vim.keymap.set('n', '<leader>g', '<cmd>GuessIndent"<CR>', { desc = '[G]uess inde
 -- vim.keymap.set('n', '<leader>e', '<cmd>Explore<CR>', { desc = '[E]xplore filesystem'}) -- shortcut to explore fs.
 vim.keymap.set('n', '<leader>e', '<cmd>Oil<CR>', { desc = '[E]xplore filesystem'}) -- Oil replaces explore
 
--- Toggle codebook LSP
-local function toggle_codebook()
-  local bufnr = vim.api.nvim_get_current_buf()
-  local codebook_clients = vim.lsp.get_clients({ name = 'codebook', bufnr = bufnr })
-  if #codebook_clients > 0 then
-    for _, client in ipairs(codebook_clients) do
-      local namespace = vim.lsp.diagnostic.get_namespace(client.id)
-      vim.diagnostic.reset(namespace,bufnr)
-      vim.lsp.buf_detach_client(bufnr, client.id)
-      vim.lsp.stop_client(client.id)
-    end
-  else
-    vim.cmd('LspStart codebook')
-  end
-end
-vim.keymap.set('n', '<leader>ts', function()
-  toggle_codebook()
-end, { desc = '[T]oggle [S]pelling (codebook)' })
-
 -- Toggle indent lines
 vim.keymap.set('n', '<leader>ti', function()
-  vim.cmd('IndentToggle')
+  vim.cmd('IndentTggle')
 end, { desc = '[T]oggle [I]ndent lines'})
 
 -- Toggle relative lines
@@ -108,3 +89,7 @@ local function set_opencode_keymaps()
 end
 
 set_opencode_keymaps()
+
+
+
+

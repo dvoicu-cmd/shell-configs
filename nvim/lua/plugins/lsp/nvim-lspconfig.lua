@@ -7,6 +7,12 @@ local lang_servers = {
   "ty", -- python
 }
 
+local mason_servers = {
+  "lua_ls", -- lua
+  "ty", -- python
+  "jdtls", -- java
+}
+
 return {
   {
     "neovim/nvim-lspconfig",
@@ -14,13 +20,14 @@ return {
       { {"mason-org/mason.nvim", dependencies = {"mason-org/mason-lspconfig.nvim"} } },
       { "saghen/blink.cmp"},
       { "j-hui/fidget.nvim", opts = {}},
+      { "mfussenegger/nvim-jdtls" },
     },
 
     opts = { diagnostics = { virtual_text = false } },
 
     config = function()
       require("mason").setup()
-      require("mason-lspconfig").setup({ ensure_installed = lang_servers }) --auto install language servers if not done so.
+      require("mason-lspconfig").setup({ ensure_installed = mason_servers }) --auto install language servers if not done so.
 
       -- lua
 
@@ -44,7 +51,8 @@ return {
         settings = {}
       })
 
-      --
+      -- java
+      -- It is not explicitly started here. it is in it's own folder: ftplugin
 
       vim.lsp.enable(lang_servers)
     end,
