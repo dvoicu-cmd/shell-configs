@@ -2,16 +2,22 @@
 
 -- the lspconfig list -> :h lspconfig-all
 -- https://github.com/neovim/nvim-lspconfig/blob/master/doc/configs.md
-local lang_servers = {
-  "lua_ls", -- lua
-  "ty", -- python
-}
-
+-- note: you can't use dashes "-"
 local mason_servers = {
   "lua_ls", -- lua
   "ty", -- python
   "jdtls", -- java
+  "clangd", -- c/cpp
+  "ts_ls", -- typescript/javascript
+  "rust_analyzer", -- rust
+  "gopls", -- go
+  "kotlin_lsp", -- kotlin
 }
+
+-- exclude jdtls from being ran here, there is a config that sets up java elsewhere.
+local run_lang_servers = vim.tbl_filter(function(server)
+  return server ~= "jdtls"
+end, mason_servers)
 
 return {
   {
@@ -54,7 +60,7 @@ return {
       -- java
       -- It is not explicitly started here. it is in it's own folder: ftplugin
 
-      vim.lsp.enable(lang_servers)
+      vim.lsp.enable(run_lang_servers)
     end,
   },
 }

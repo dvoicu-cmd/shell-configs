@@ -1,76 +1,79 @@
--- Custom: lua file to specifically run java files
--- uses jdtls and nvim-jdtls
---
--- More notes not javadev
--- jdtls requires java21 to run the language server, but it can be configed to suggest syntax from lower versions of java given the pom or build.gradle.
--- If you get issues with the syntax try clearing out the cache .local/share/nvim/jdtls-workspaces/app  the client might have cache a verions as you modify the version in the build files
--- Please please please get your root identifier correct when starting nvim. If you don't you are gonna have issues injecting lombok and other syntax modifiers.
---
--- More:
--- :h ftplugin -> basically this is a space for global plugins. Mostly for lanugaes that need perproject loading over per buffer setup.
+-- runs java externally. Note beweary of issues with symbols not showing up. There might be a problem where an lsp won't start up for a symbol that is outside the workspace as this will only start 1 lsp. So just be beweary.
 
--- Hard set locations.
-local jdtls = require("jdtls")
-local java_bin = vim.fn.expand("~/Library/Java/JavaVirtualMachines/jdk-21.0.2.jdk/Contents/Home/bin/java")
-local jdtls_root = vim.fn.expand("~/.local/share/nvim/mason/packages/jdtls")
-local lombok_jar = jdtls_root .. "/lombok.jar"
-local launcher_jar = vim.fn.glob(jdtls_root .. "/plugins/org.eclipse.equinox.launcher_*.jar")
-local is_arm = vim.loop.os_uname().machine:match("arm") ~= nil
-local config_dir = jdtls_root .. (is_arm and "/config_mac_arm" or "/config_mac")
+local home = os.getenv 'HOME'
+local workspace_path = home .. '/.local/share/nvim/jdtls-workspace/'
+local project_name = vim.fn.fnamemodify(vim.fn.getcwd(), ':p:h:t')
+local workspace_dir = workspace_path .. project_name
 
-local root_dir = require("jdtls.setup").find_root({ "settings.gradle", "settings.gradle.kts", ".git" })
-if not root_dir then
-  root_dir = require("jdtls.setup").find_root({
-    "gradlew",
-    "mvnw",
-    "pom.xml",
-    "build.gradle",
-    "build.gradle.kts",
-  })
-end
-if not root_dir then
+local status, jdtls = pcall(require, 'jdtls')
+if not status then
   return
 end
-
-local project_name = vim.fn.fnamemodify(root_dir, ":p:h:t")
-local workspace_dir = vim.fn.stdpath("data") .. "/jdtls-workspaces/" .. project_name
+local extendedClientCapabilities = jdtls.extendedClientCapabilities
 
 local config = {
   cmd = {
-    java_bin,
-    -- JDTLS bootstrap + logging
-    "-Declipse.application=org.eclipse.jdt.ls.core.id1",
-    "-Dosgi.bundles.defaultStartLevel=4",
-    "-Declipse.product=org.eclipse.jdt.ls.core.product",
-    "-Dlog.protocol=true",
-    "-Dlog.level=ALL",
-    "-Xmx1g",
-    -- JDTLS module opens
-    "--add-modules=ALL-SYSTEM",
-    "--add-opens",
-    "java.base/java.util=ALL-UNNAMED",
-    "--add-opens",
-    "java.base/java.lang=ALL-UNNAMED",
-    -- Lombok agent + classpath injection
-    "-javaagent:" .. lombok_jar,
-    "-Xbootclasspath/a:" .. lombok_jar,
-    "-jar",
-    launcher_jar,
-    "-configuration",
-    config_dir,
-    "-data",
+    'java',
+    '-Declipse.application=org.eclipse.jdt.ls.core.id1',
+    '-Dosgi.bundles.defaultStartLevel=4',
+    '-Declipse.product=org.eclipse.jdt.ls.core.product',
+    '-Dlog.protocol=true',
+    '-Dlog.level=ALL',
+    '-Xmx1g',
+    '--add-modules=ALL-SYSTEM',
+    '--add-opens',
+    'java.base/java.util=ALL-UNNAMED',
+    '--add-opens',
+    'java.base/java.lang=ALL-UNNAMED',
+    '-javaagent:' .. home .. '/.local/share/nvim/mason/packages/jdtls/lombok.jar',
+    '-jar',
+    vim.fn.glob(home .. '/.local/share/nvim/mason/packages/jdtls/plugins/org.eclipse.equinox.launcher_*.jar'),
+    '-configuration',
+    home .. '/.local/share/nvim/mason/packages/jdtls/config_mac',
+    '-data',
     workspace_dir,
   },
-  root_dir = root_dir,
+  root_dir = require('jdtls.setup').find_root { '.git', 'mvnw', 'gradlew', 'pom.xml', 'build.gradle' },
+
   settings = {
     java = {
-      configuration = {
-        annotationProcessing = {
-          enabled = true,
+      signatureHelp = { enabled = true },
+      extendedClientCapabilities = extendedClientCapabilities,
+      maven = {
+        downloadSources = true,
+      },
+      project = {
+        referencedLibraries = {
+          -- Add absolute jar paths here when needed.
+          -- "/path/to/minecraft.jar",
         },
+      },
+      referencesCodeLens = {
+        enabled = true,
+      },
+      references = {
+        includeDecompiledSources = true,
+      },
+      inlayHints = {
+        parameterNames = {
+          enabled = 'all', -- literals, all, none
+        },
+      },
+      format = {
+        enabled = false,
       },
     },
   },
-}
 
-jdtls.start_or_attach(config)
+  init_options = {
+    bundles = {},
+  },
+}
+require('jdtls').start_or_attach(config)
+
+--vim.keymap.set('n', '<leader>co', "<Cmd>lua require'jdtls'.organize_imports()<CR>", { desc = 'Organize Imports' })
+--vim.keymap.set('n', '<leader>crv', "<Cmd>lua require('jdtls').extract_variable()<CR>", { desc = 'Extract Variable' })
+--vim.keymap.set('v', '<leader>crv', "<Esc><Cmd>lua require('jdtls').extract_variable(true)<CR>", { desc = 'Extract Variable' })
+--vim.keymap.set('n', '<leader>crc', "<Cmd>lua require('jdtls').extract_constant()<CR>", { desc = 'Extract Constant' })
+--vim.keymap.set('v', '<leader>crc', "<Esc><Cmd>lua require('jdtls').extract_constant(true)<CR>", { desc = 'Extract Constant' })
+--vim.keymap.set('v', '<leader>crm', "<Esc><Cmd>lua require('jdtls').extract_method(true)<CR>", { desc = 'Extract Method' })

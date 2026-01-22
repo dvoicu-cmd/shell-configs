@@ -9,6 +9,7 @@ return { -- Useful plugin to show you pending keybinds.
       { '<leader>l', group = '[L]SP' },
       { '<leader>s', group = '[S]earch' },
       { '<leader>t', group = '[T]oggle' },
+      { '<leader>h', group = '[H]arpoon' },
       { 'K', group = 'Lsp: Hover' },
       { 'g', group = 'Lsp: [G]o Buff' },
       { 'gr', group = 'Lsp: [G]o Buff [R]e...' },

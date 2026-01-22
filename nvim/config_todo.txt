@@ -1,11 +1,16 @@
 -- TODO:
 change up any global variabels that are unnessistarly global.
 clean up lsp config
-impliment a java lsp
-add more lsps: c, cpp, java, go, python,
+add more lsps: c, cpp, go, rust, javascript/typescript
+add kotlin treesitter
+debugger - nvim-dap
+switch up java setup to use an autocmd instead of ftplugin.
+-- you wanna use an autocmd
+
 
 
 -- DONE:
+impliment a java lsp
 add lualine
 add shortcut to enable disable show line indents.
 fix cookbook (kinda)

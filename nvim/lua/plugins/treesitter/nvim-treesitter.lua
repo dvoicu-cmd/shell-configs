@@ -33,6 +33,9 @@ return {
       "vim",
       "vimdoc",
       "yaml",
+      "kotlin",
+      "javascript",
+      "typescript",
     }
 
     require('nvim-treesitter').setup({
