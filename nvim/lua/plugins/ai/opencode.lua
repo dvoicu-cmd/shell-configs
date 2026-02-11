@@ -7,26 +7,70 @@ return {
     { "folke/snacks.nvim", opts = { input = {}, picker = {}, terminal = {} } },
   },
   config = function()
+    local function parse_port(value)
+      local port = tonumber(value)
+      if port and port > 0 and port < 65536 then
+        return port
+      end
+      return nil
+    end
+
+    local function tmux_capture(command)
+      local result = vim.system(command, { text = true }):wait()
+      if result.code ~= 0 then
+        return nil
+      end
+      return vim.trim(result.stdout or "")
+    end
+
+    local function resolve_exported_opencode_port()
+      local env_port = parse_port(vim.env.OPENCODE_PORT)
+      if env_port then
+        return env_port, "env"
+      end
+
+      if vim.fn.executable("tmux") ~= 1 or not vim.env.TMUX then
+        return nil, nil
+      end
+
+      local tmux_option_port = parse_port(tmux_capture({ "tmux", "show-options", "-gqv", "@opencode_port" }))
+      if tmux_option_port then
+        return tmux_option_port, "tmux:@opencode_port"
+      end
+
+      local tmux_env_value = tmux_capture({ "tmux", "show-environment", "-g", "OPENCODE_PORT" })
+      if tmux_env_value and tmux_env_value:match("^OPENCODE_PORT=") then
+        local tmux_env_port = parse_port(tmux_env_value:match("^OPENCODE_PORT=(%d+)$"))
+        if tmux_env_port then
+          return tmux_env_port, "tmux:OPENCODE_PORT"
+        end
+      end
+
+      return nil, nil
+    end
+
+    local opencode_port, port_source = resolve_exported_opencode_port()
+
     ---@type opencode.Opts
     vim.g.opencode_opts = {
+      port = opencode_port,
       provider = {
-        enabled = "tmux",
-        cmd = "opencode -c --port",
-        tmux = {}
-      }
+        enabled = false,
+      },
     }
-    ---- Required for `opts.events.reload`.
-    --vim.o.autoread = true
-    ---- Recommended/example keymaps.
-    --vim.keymap.set({ "n", "x" }, "<C-a>", function() require("opencode").ask("@this: ", { submit = true }) end, { desc = "Ask opencode" })
-    --vim.keymap.set({ "n", "x" }, "<C-x>", function() require("opencode").select() end,                          { desc = "Execute opencode action…" })
-    --vim.keymap.set({ "n", "t" }, "<C-.>", function() require("opencode").toggle() end,                          { desc = "Toggle opencode" })
-    --vim.keymap.set({ "n", "x" }, "go",  function() return require("opencode").operator("@this ") end,        { expr = true, desc = "Add range to opencode" })
-    --vim.keymap.set("n",          "goo", function() return require("opencode").operator("@this ") .. "_" end, { expr = true, desc = "Add line to opencode" })
-    --vim.keymap.set("n", "<S-C-u>", function() require("opencode").command("session.half.page.up") end,   { desc = "opencode half page up" })
-    --vim.keymap.set("n", "<S-C-d>", function() require("opencode").command("session.half.page.down") end, { desc = "opencode half page down" })
-    ---- You may want these if you stick with the opinionated "<C-a>" and "<C-x>" above — otherwise consider "<leader>o".
-    --vim.keymap.set("n", "+", "<C-a>", { desc = "Increment", noremap = true })
-    --vim.keymap.set("n", "-", "<C-x>", { desc = "Decrement", noremap = true })
+
+    vim.api.nvim_create_user_command("OpencodePort", function()
+      if opencode_port then
+        vim.notify("opencode: using exported port " .. opencode_port .. " (" .. port_source .. ")", vim.log.levels.INFO)
+      else
+        vim.notify("opencode: no exported port found; provider disabled", vim.log.levels.WARN)
+      end
+    end, { desc = "Show resolved opencode port" })
+
+    if not opencode_port then
+      vim.schedule(function()
+        vim.notify("opencode: no exported port found; provider disabled", vim.log.levels.WARN)
+      end)
+    end
   end,
 }

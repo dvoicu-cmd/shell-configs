@@ -138,3 +138,22 @@ vim.api.nvim_create_autocmd('TextYankPost', {
     vim.hl.on_yank()
   end,
 })
+
+-- Keep buffers synced with external file changes (tmux panes, AI edits, etc.)
+local file_sync = vim.api.nvim_create_augroup('file-sync', { clear = true })
+
+vim.api.nvim_create_autocmd({ 'FocusGained', 'TermClose', 'TermLeave', 'BufEnter', 'CursorHold', 'CursorHoldI' }, {
+  group = file_sync,
+  callback = function()
+    if vim.fn.mode() ~= 'c' then
+      vim.cmd('checktime')
+    end
+  end,
+})
+
+vim.api.nvim_create_autocmd('FileChangedShellPost', {
+  group = file_sync,
+  callback = function()
+    vim.notify('Reloaded file changed on disk', vim.log.levels.INFO)
+  end,
+})

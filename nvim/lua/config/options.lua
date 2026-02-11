@@ -35,8 +35,8 @@
 --
 
 -- visual opt
-vim.opt.listchars = { tab = '--', trail = '·', nbsp = '␣' }
-vim.opt.showbreak = '~* '
+vim.opt.listchars = { tab = '⇥ ', trail = '·', nbsp = '␣' }
+vim.opt.showbreak = '↵ '
 vim.opt.termguicolors = true -- uses more colors for your terminal emulator.
 vim.opt.number = true
 vim.opt.relativenumber = true

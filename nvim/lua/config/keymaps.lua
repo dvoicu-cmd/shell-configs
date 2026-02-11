@@ -13,6 +13,7 @@ vim.keymap.set('n', '<down>', '<cmd>echo "Use j to move!!"<CR>')
 vim.keymap.set('n', '<leader>g', '<cmd>GuessIndent"<CR>', { desc = '[G]uess indent and set' }) -- shortcut to guess indent plugin.
 -- vim.keymap.set('n', '<leader>e', '<cmd>Explore<CR>', { desc = '[E]xplore filesystem'}) -- shortcut to explore fs.
 vim.keymap.set('n', '<leader>e', '<cmd>Oil<CR>', { desc = '[E]xplore filesystem'}) -- Oil replaces explore
+vim.keymap.set('n', '<leader>r', '<cmd>checktime<CR>', { desc = '[R]eload files' })
 
 -- Toggle indent lines
 vim.keymap.set('n', '<leader>ti', function()
@@ -28,31 +29,15 @@ vim.keymap.set('n', '<leader>tl', function()
   end
 end, { desc = '[T]oggle [L]ine realativity' })
 
--- opencode keymaps
--- Toggle split functionality
-local function toggle_opencode_tmux_split()
-  local config = require("opencode.config")
-  local provider = config.provider
-
-  if not provider or provider.name ~= "tmux" then
-    vim.notify("opencode: tmux provider not active", vim.log.levels.WARN)
-    return
-  end
-
-  provider.opts = provider.opts or {}
-  local current_options = provider.opts.options or ""
-  local next_options = current_options:match("%-v") and "-h" or "-v"
-  provider.opts.options = next_options
-
-  local label = next_options == "-v" and "vertical" or "horizontal"
-  vim.notify("opencode: tmux split " .. label, vim.log.levels.INFO)
-end
-
 local function set_opencode_keymaps()
   -- Primary ask
   vim.keymap.set({ "n", "x" }, "<leader>aa", function()
     require("opencode").ask("@this: ", { submit = true })
   end, { desc = "[A]I: [A]sk opencode" })
+
+  vim.keymap.set({ "n", "x" }, "<leader>as", function()
+    require("opencode").select()
+  end, { desc = "[A]I: [S]elect opencode action" })
 
   -- Range operations
   vim.keymap.set({ "n", "x" }, "<leader>ao", function()
@@ -81,15 +66,7 @@ local function set_opencode_keymaps()
     require("opencode").command("session.list")
   end, { desc = "[A]I: [L]ist sessions" })
 
-  -- Display keybinds
-  vim.keymap.set({ "n", "t" }, "<leader>at", function()
-    require("opencode").toggle()
-  end, { desc = "[A]I: [T]oggle opencode" })
-  vim.keymap.set("n", "<leader>av", toggle_opencode_tmux_split, { desc = "[A]I: toggle tmux split" })
 end
 
 set_opencode_keymaps()
-
-
-
 
