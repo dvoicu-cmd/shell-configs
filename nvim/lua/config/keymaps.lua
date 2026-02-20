@@ -29,6 +29,42 @@ vim.keymap.set('n', '<leader>tl', function()
   end
 end, { desc = '[T]oggle [L]ine realativity' })
 
+-- Toggle hidden files in Oil
+vim.keymap.set('n', '<leader>th', function()
+  local ok, actions = pcall(require, 'oil.actions')
+  if not ok then
+    vim.notify('oil.nvim is not available', vim.log.levels.WARN)
+    return
+  end
+
+  local success = pcall(actions.toggle_hidden.callback)
+  if not success then
+    vim.notify('Open Oil first to toggle hidden files', vim.log.levels.INFO)
+  end
+end, { desc = '[T]oggle [H]idden files' })
+
+-- [L]ive-preview
+local function run_live_preview_command(subcommand)
+  local ok = pcall(vim.cmd, 'LivePreview ' .. subcommand)
+  if not ok then
+    vim.notify('live-preview.nvim is not available', vim.log.levels.WARN)
+    return false
+  end
+
+  return true
+end
+
+local function stop_live_preview()
+  run_live_preview_command('close')
+end
+
+local function pick_live_preview()
+  run_live_preview_command('pick')
+end
+
+vim.keymap.set('n', '<leader>ll', stop_live_preview, { desc = '[L]ive-preview: [L]ights out' })
+vim.keymap.set('n', '<leader>lp', pick_live_preview, { desc = '[L]ive-preview: [P]ick' })
+
 local function set_opencode_keymaps()
   -- Primary ask
   vim.keymap.set({ "n", "x" }, "<leader>aa", function()
@@ -69,4 +105,3 @@ local function set_opencode_keymaps()
 end
 
 set_opencode_keymaps()
-
