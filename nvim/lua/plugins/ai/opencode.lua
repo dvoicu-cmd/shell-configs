@@ -54,9 +54,9 @@ return {
     ---@type opencode.Opts
     vim.g.opencode_opts = {
       port = opencode_port,
-      provider = {
-        enabled = false,
-      },
+      --provider = {
+      --  enabled = false,
+      --},
     }
 
     vim.api.nvim_create_user_command("OpencodePort", function()

@@ -1,6 +1,9 @@
 return {
   'saghen/blink.cmp',
-  dependencies = { 'rafamadriz/friendly-snippets' },
+  dependencies = {
+    'rafamadriz/friendly-snippets',
+    'fang2hou/blink-copilot',
+  },
   branch = "main",
   --version = '1.*',
   build = 'cargo build --release', -- you must install rustup on the nightly build to compile the fuzzy alg in rust.
@@ -18,7 +21,7 @@ return {
 
     -- font config that keeps popup logos compact
     appearance = {
-      nerd_font_variant = 'mono'
+      nerd_font_variant = 'mono',
     },
     completion = { documentation = { auto_show = true } },
 
@@ -27,13 +30,22 @@ return {
         'lsp', -- query lsp for completion
         'path', -- query filesystem for pathing
         'snippets', -- your shorthands (psvm for example)
-        'buffer' -- reuse words you previously typed{
+        'buffer', -- reuse words you previously typed
+        'copilot', -- github copilot inline suggestions
+      },
+      providers = {
+        copilot = {
+          name = 'copilot',
+          module = 'blink-copilot',
+          score_offset = 100, -- show copilot suggestions at the top
+          async = true,
+        },
       },
     },
 
     -- Use the rust fuzzy implementation
     -- Else, use lua for portability
-    fuzzy = { implementation = "prefer_rust_with_warning" }
+    fuzzy = { implementation = "prefer_rust_with_warning" },
   },
   opts_extend = { "sources.default" }
 

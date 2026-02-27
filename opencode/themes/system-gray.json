@@ -1,0 +1,12 @@
+{
+  "$schema": "https://opencode.ai/theme.json",
+  "theme": {
+    "primary": "none",
+    "secondary": "none",
+    "accent": "none",
+    "text": "none",
+    "textMuted": "none",
+    "background": "#2f2f2f",
+    "backgroundPanel": "#3f3f3f"
+  }
+}

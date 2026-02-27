@@ -6,7 +6,11 @@ return { -- Useful plugin to show you pending keybinds.
     delay = 1000, -- delay between pressing a key and opening which-key (milliseconds)
     spec = { -- Document existing key chains
       { '<leader>a', group = '[A]I' },
+      { '<leader>9', group = '[9]9' },
+      { '<leader>g', group = '[G]it' },
+      { '<leader>i', group = '[I]ndent' },
       { '<leader>l', group = '[L]SP' },
+      { '<leader>p', group = '[P]review' },
       { '<leader>s', group = '[S]earch' },
       { '<leader>t', group = '[T]oggle' },
       { '<leader>h', group = '[H]arpoon' },
