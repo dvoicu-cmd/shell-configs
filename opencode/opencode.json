@@ -114,16 +114,22 @@
       "models": {
         "devstral-small-2": {
           "_launch": true,
-          "name": "devstral-small-2:latest"
+          "name": "devstral-small-2:24b"
         },
         "gpt-oss:20b": {
           "name": "gpt-oss:20b"
+        },
+        "gpt-oss:120b": {
+          "name": "gpt-oss:120b"
+        },
+        "qwen3-coder": {
+          "name": "qwen3-coder:30b"
         }
       },
       "name": "Ollama (self-hosted)",
       "npm": "@ai-sdk/openai-compatible",
       "options": {
-        "baseURL": "http://10.10.2.115:11434/v1"
+        "baseURL": "http://192.168.2.27:11434/v1"
       }
     }
   }

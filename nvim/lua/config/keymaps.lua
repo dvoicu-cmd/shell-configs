@@ -149,38 +149,37 @@ local function set_opencode_keymaps()
   vim.keymap.set("n", "<leader>al", function()
     require("opencode").command("session.list")
   end, { desc = "[A]I: [L]ist sessions" })
+  vim.keymap.set("n", "<leader>aS", function()
+    require("opencode").select_server()
+  end, { desc = "[A]I: Select [S]erver" })
+  vim.keymap.set("n", "<leader>at", "<cmd>OpencodeTmuxSelect<CR>", { desc = "[A]I: select [T]mux server" })
+  vim.keymap.set("n", "<leader>aN", "<cmd>OpencodeTmuxNew<CR>", { desc = "[A]I: new tmux server" })
 end
 
--- [9]9 (99.nvim. Lil unstable)
-local function set_99_keymaps()
-  local function with_99(callback)
-    local ok, nine_nine = pcall(require, '99')
-    if not ok then
-      vim.notify('99.nvim is not available', vim.log.levels.WARN)
-      return
-    end
+-- [C]laude (claudecode.nvim)
+local function set_claude_keymaps()
+  vim.keymap.set('n', '<leader>cc', '<cmd>ClaudeCode<CR>', { desc = '[C]laude: toggle' })
+  vim.keymap.set('n', '<leader>cf', '<cmd>ClaudeCodeFocus<CR>', { desc = '[C]laude: [F]ocus' })
+  vim.keymap.set('n', '<leader>cr', '<cmd>ClaudeCode --resume<CR>', { desc = '[C]laude: [R]esume' })
+  vim.keymap.set('n', '<leader>cC', '<cmd>ClaudeCode --continue<CR>', { desc = '[C]laude: [C]ontinue' })
+  vim.keymap.set('n', '<leader>cm', '<cmd>ClaudeCodeSelectModel<CR>', { desc = '[C]laude: select [M]odel' })
+  vim.keymap.set('n', '<leader>cb', '<cmd>ClaudeCodeAdd %<CR>', { desc = '[C]laude: add current [B]uffer' })
+  vim.keymap.set('n', '<leader>ca', '<cmd>ClaudeCodeDiffAccept<CR>', { desc = '[C]laude: diff [A]ccept' })
+  vim.keymap.set('n', '<leader>cd', '<cmd>ClaudeCodeDiffDeny<CR>', { desc = '[C]laude: [D]eny diff' })
+  vim.keymap.set('v', '<leader>cs', '<cmd>ClaudeCodeSend<CR>', { desc = '[C]laude: [S]end selection' })
 
-    callback(nine_nine)
-  end
-
-  vim.keymap.set('v', '<leader>99', function()
-    with_99(function(nine_nine)
-      nine_nine.visual()
-    end)
-  end, { desc = '[9]9: [V]isual selection' })
-
-  vim.keymap.set('n', '<leader>9x', function()
-    with_99(function(nine_nine)
-      nine_nine.stop_all_requests()
-    end)
-  end, { desc = '[9]9: stop all requests' })
-
-  vim.keymap.set('n', '<leader>9s', function()
-    with_99(function(nine_nine)
-      nine_nine.search()
-    end)
-  end, { desc = '[9]9: [S]earch' })
+  local claude_tree_group = vim.api.nvim_create_augroup('claude-tree-keymaps', { clear = true })
+  vim.api.nvim_create_autocmd('FileType', {
+    group = claude_tree_group,
+    pattern = { 'NvimTree', 'neo-tree', 'oil', 'minifiles', 'netrw' },
+    callback = function(event)
+      vim.keymap.set('n', '<leader>cs', '<cmd>ClaudeCodeTreeAdd<CR>', {
+        buffer = event.buf,
+        desc = '[C]laude: add file from tree',
+      })
+    end,
+  })
 end
 
 set_opencode_keymaps()
-set_99_keymaps()
+set_claude_keymaps()
