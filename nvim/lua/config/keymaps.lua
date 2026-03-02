@@ -119,67 +119,43 @@ local function set_opencode_keymaps()
     require("opencode").ask("@this: ", { submit = true })
   end, { desc = "[A]I: [A]sk opencode" })
 
-  vim.keymap.set({ "n", "x" }, "<leader>as", function()
-    require("opencode").select()
-  end, { desc = "[A]I: [S]elect opencode action" })
-
-  -- Range operations
-  vim.keymap.set({ "n", "x" }, "<leader>ao", function()
-    return require("opencode").operator("@this ")
-  end, { expr = true, desc = "[A]I: [O]perator range" })
-  vim.keymap.set("n", "<leader>aO", function()
-    return require("opencode").operator("@this ") .. "_"
-  end, { expr = true, desc = "[A]I: [O]perator line" })
-
-  -- Page up/down
-  vim.keymap.set("n", "<leader>au", function()
-    require("opencode").command("session.half.page.up")
-  end, { desc = "[A]I: session half page up" })
-  vim.keymap.set("n", "<leader>ad", function()
-    require("opencode").command("session.half.page.down")
-  end, { desc = "[A]I: session half page down" })
-
   -- Agent/session controls
-  vim.keymap.set("n", "<leader>ac", function()
-    require("opencode").command("agent.cycle")
-  end, { desc = "[A]I: [C]ycle agent" })
   vim.keymap.set("n", "<leader>an", function()
     require("opencode").command("session.new")
   end, { desc = "[A]I: [N]ew session" })
   vim.keymap.set("n", "<leader>al", function()
-    require("opencode").command("session.list")
-  end, { desc = "[A]I: [L]ist sessions" })
-  vim.keymap.set("n", "<leader>aS", function()
     require("opencode").select_server()
-  end, { desc = "[A]I: Select [S]erver" })
-  vim.keymap.set("n", "<leader>at", "<cmd>OpencodeTmuxSelect<CR>", { desc = "[A]I: select [T]mux server" })
-  vim.keymap.set("n", "<leader>aN", "<cmd>OpencodeTmuxNew<CR>", { desc = "[A]I: new tmux server" })
-end
+  end, { desc = "[A]I: [L]ist Opencode exports" })
+  vim.keymap.set("n", "<leader>ap", function()
+    local current_port = vim.g.opencode_opts
+      and vim.g.opencode_opts.server
+      and vim.g.opencode_opts.server.port
 
--- [C]laude (claudecode.nvim)
-local function set_claude_keymaps()
-  vim.keymap.set('n', '<leader>cc', '<cmd>ClaudeCode<CR>', { desc = '[C]laude: toggle' })
-  vim.keymap.set('n', '<leader>cf', '<cmd>ClaudeCodeFocus<CR>', { desc = '[C]laude: [F]ocus' })
-  vim.keymap.set('n', '<leader>cr', '<cmd>ClaudeCode --resume<CR>', { desc = '[C]laude: [R]esume' })
-  vim.keymap.set('n', '<leader>cC', '<cmd>ClaudeCode --continue<CR>', { desc = '[C]laude: [C]ontinue' })
-  vim.keymap.set('n', '<leader>cm', '<cmd>ClaudeCodeSelectModel<CR>', { desc = '[C]laude: select [M]odel' })
-  vim.keymap.set('n', '<leader>cb', '<cmd>ClaudeCodeAdd %<CR>', { desc = '[C]laude: add current [B]uffer' })
-  vim.keymap.set('n', '<leader>ca', '<cmd>ClaudeCodeDiffAccept<CR>', { desc = '[C]laude: diff [A]ccept' })
-  vim.keymap.set('n', '<leader>cd', '<cmd>ClaudeCodeDiffDeny<CR>', { desc = '[C]laude: [D]eny diff' })
-  vim.keymap.set('v', '<leader>cs', '<cmd>ClaudeCodeSend<CR>', { desc = '[C]laude: [S]end selection' })
+    vim.ui.input({
+      prompt = "Opencode port: ",
+      default = current_port and tostring(current_port) or "",
+    }, function(input)
+      if not input then
+        return
+      end
 
-  local claude_tree_group = vim.api.nvim_create_augroup('claude-tree-keymaps', { clear = true })
-  vim.api.nvim_create_autocmd('FileType', {
-    group = claude_tree_group,
-    pattern = { 'NvimTree', 'neo-tree', 'oil', 'minifiles', 'netrw' },
-    callback = function(event)
-      vim.keymap.set('n', '<leader>cs', '<cmd>ClaudeCodeTreeAdd<CR>', {
-        buffer = event.buf,
-        desc = '[C]laude: add file from tree',
-      })
-    end,
-  })
+      local trimmed = vim.trim(input)
+      if trimmed == "" then
+        return
+      end
+
+      local port = tonumber(trimmed)
+      if not port or port < 1 or port > 65535 or port ~= math.floor(port) then
+        vim.notify("Invalid port. Expected an integer between 1 and 65535.", vim.log.levels.ERROR)
+        return
+      end
+
+      local ok = pcall(vim.api.nvim_cmd, { cmd = "OpencodeSetPort", args = { tostring(port) } }, {})
+      if not ok then
+        vim.notify("Could not set opencode port", vim.log.levels.ERROR)
+      end
+    end)
+  end, { desc = "[A]I: set [P]ort" })
 end
 
 set_opencode_keymaps()
-set_claude_keymaps()

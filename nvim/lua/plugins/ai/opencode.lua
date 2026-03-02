@@ -7,9 +7,12 @@ return {
     { "folke/snacks.nvim", opts = { input = {}, picker = {}, terminal = {} } },
   },
   config = function()
+    local active_opencode_port
+    local active_port_source
+
     local function parse_port(value)
       local port = tonumber(value)
-      if port and port > 0 and port < 65536 then
+      if port and port > 0 and port < 65536 and port == math.floor(port) then
         return port
       end
       return nil
@@ -60,6 +63,9 @@ return {
     end
 
     local function set_active_opencode_port(port, source)
+      active_opencode_port = port
+      active_port_source = source
+
       vim.env.OPENCODE_PORT = tostring(port)
 
       vim.g.opencode_opts = vim.g.opencode_opts or {}
@@ -83,6 +89,21 @@ return {
       end
 
       vim.notify("opencode: active server set to port " .. port .. " (" .. source .. ")", vim.log.levels.INFO)
+    end
+
+    local function resolve_tmux_source_for_port(port)
+      if vim.fn.executable("tmux") ~= 1 then
+        return nil
+      end
+
+      for _, session_name in ipairs(tmux_list_sessions()) do
+        local session_port, source = tmux_resolve_session_port(session_name)
+        if session_port == port then
+          return source
+        end
+      end
+
+      return nil
     end
 
     local function resolve_exported_opencode_port()
@@ -120,6 +141,8 @@ return {
     end
 
     local opencode_port, port_source = resolve_exported_opencode_port()
+    active_opencode_port = opencode_port
+    active_port_source = port_source
 
     ---@type opencode.Opts
     vim.g.opencode_opts = {
@@ -174,62 +197,20 @@ return {
       end)
     end, { desc = "Select exported tmux opencode server" })
 
-    vim.api.nvim_create_user_command("OpencodeTmuxNew", function(opts)
-      if vim.fn.executable("tmux") ~= 1 then
-        vim.notify("opencode: tmux is not installed", vim.log.levels.ERROR)
-        return
-      end
 
-      local requested = opts.args ~= "" and parse_port(opts.args) or nil
-      local used = {}
-      for _, session_name in ipairs(tmux_list_sessions()) do
-        local port = parse_port(tmux_capture({ "tmux", "show-options", "-qv", "-t", session_name, "@opencode_port" }))
-        if port then
-          used[port] = true
-        end
-      end
-
-      local port = requested
+    vim.api.nvim_create_user_command("OpencodeSetPort", function(opts)
+      local port = parse_port(opts.args)
       if not port then
-        port = 4100
-        while used[port] do
-          port = port + 1
-        end
-      end
-
-      local session_name = "opencode-" .. port
-      local has_session = vim.system({ "tmux", "has-session", "-t", session_name }, { text = true }):wait()
-      if has_session.code == 0 then
-        vim.notify("opencode: tmux session already exists: " .. session_name, vim.log.levels.WARN)
+        vim.notify("opencode: invalid port (expected 1-65535)", vim.log.levels.ERROR)
         return
       end
 
-      local launch = vim.system({
-        "tmux", "new-session", "-d", "-s", session_name,
-        "env OPENCODE_PORT=" .. port .. " opencode -c --port " .. port,
-      }, { text = true }):wait()
-      if launch.code ~= 0 then
-        vim.notify("opencode: failed to create tmux session " .. session_name, vim.log.levels.ERROR)
-        return
-      end
-
-      vim.system({ "tmux", "set-option", "-q", "-t", session_name, "@opencode_port", tostring(port) }, { text = true }):wait()
-      vim.system({ "tmux", "set-environment", "-t", session_name, "OPENCODE_PORT", tostring(port) }, { text = true }):wait()
-
-      set_active_opencode_port(port, "tmux:" .. session_name .. ":@opencode_port")
-      vim.notify("opencode: started tmux session " .. session_name .. " on port " .. port, vim.log.levels.INFO)
+      local source = resolve_tmux_source_for_port(port) or "manual"
+      set_active_opencode_port(port, source)
     end, {
-      nargs = "?",
-      desc = "Create detached tmux opencode server",
+      nargs = 1,
+      desc = "Set active opencode server port",
     })
-
-    vim.api.nvim_create_user_command("OpencodePort", function()
-      if opencode_port then
-        vim.notify("opencode: using exported port " .. opencode_port .. " (" .. port_source .. ")", vim.log.levels.INFO)
-      else
-        vim.notify("opencode: no exported port found; provider disabled", vim.log.levels.WARN)
-      end
-    end, { desc = "Show resolved opencode port" })
 
     if not opencode_port then
       vim.schedule(function()
