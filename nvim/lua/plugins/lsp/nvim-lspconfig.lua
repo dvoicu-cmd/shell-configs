@@ -1,64 +1,152 @@
--- TODO: python, lua_ls, go, c/cpp, rust, javascript, typescript, java (custom)
+-- TODO: python, lua_ls, go, c/cpp, rust, javascript, typescript, java (custom), c#
 
 -- the lspconfig list -> :h lspconfig-all
 -- https://github.com/neovim/nvim-lspconfig/blob/master/doc/configs.md
 -- note: you can't use dashes "-"
 local mason_servers = {
-  "lua_ls", -- lua
-  "ty", -- python
-  "jdtls", -- java
-  "clangd", -- c/cpp
-  "ts_ls", -- typescript/javascript
-  "rust_analyzer", -- rust
-  "gopls", -- go
-  "kotlin_lsp", -- kotlin
+  'lua_ls', -- lua
+  'ty', -- python
+  'jdtls', -- java
+  'clangd', -- c/cpp
+  'ts_ls', -- typescript/javascript
+  'rust_analyzer', -- rust
+  'gopls', -- go
+  'kotlin_lsp', -- kotlin
+  'omnisharp', -- c#
 }
 
 -- exclude jdtls from being ran here, there is a config that sets up java elsewhere.
 local run_lang_servers = vim.tbl_filter(function(server)
-  return server ~= "jdtls"
+  return server ~= 'jdtls'
 end, mason_servers)
 
 return {
   {
-    "neovim/nvim-lspconfig",
+    'neovim/nvim-lspconfig',
     dependencies = {
-      { {"mason-org/mason.nvim", dependencies = {"mason-org/mason-lspconfig.nvim"} } },
-      { "saghen/blink.cmp"},
-      { "j-hui/fidget.nvim", opts = {}},
-      { "mfussenegger/nvim-jdtls" },
+      { { 'mason-org/mason.nvim', dependencies = { 'mason-org/mason-lspconfig.nvim' } } },
+      { 'saghen/blink.cmp' },
+      { 'j-hui/fidget.nvim', opts = {} },
+      { 'mfussenegger/nvim-jdtls' },
+      { 'Hoffs/omnisharp-extended-lsp.nvim' },
     },
 
     opts = { diagnostics = { virtual_text = false } },
 
+    -- Additional configuration for language servers that mason doesn't handle or that require special setup.
     config = function()
-      require("mason").setup()
-      require("mason-lspconfig").setup({ ensure_installed = mason_servers }) --auto install language servers if not done so.
+      require('mason').setup()
+      require('mason-lspconfig').setup { ensure_installed = mason_servers } --auto install language servers if not done so.
 
       -- lua
 
-      vim.lsp.config("lua_ls", {
-        cmd = { "lua-language-server" },
-        filetypes = { "lua" },
-        root_markers = { ".luarc.json", ".luarc.jsonc", ".git" },
+      vim.lsp.config('lua_ls', {
+        cmd = { 'lua-language-server' },
+        filetypes = { 'lua' },
+        root_markers = { '.luarc.json', '.luarc.jsonc', '.git' },
         settings = {
           Lua = {
-            diagnostics = { globals = { "vim" } },
+            diagnostics = { globals = { 'vim' } },
           },
         },
       })
 
       -- python
 
-      vim.lsp.config("ty", {
-        cmd = { "ty", "server" },
-        filetypes = { "python" },
-        root_markers = { "pyproject.toml", "setup.py", "setup.cfg", "requirements.txt", "Pipfile", ".git" },
-        settings = {}
+      vim.lsp.config('ty', {
+        cmd = { 'ty', 'server' },
+        filetypes = { 'python' },
+        root_markers = { 'pyproject.toml', 'setup.py', 'setup.cfg', 'requirements.txt', 'Pipfile', '.git' },
+        settings = {},
       })
 
       -- java
       -- It is not explicitly started here. it is in it's own folder: ftplugin
+
+      -- c#
+
+      local omnisharp_extended = require 'omnisharp_extended'
+      local omnisharp_dll = vim.fn.stdpath 'data' .. '/mason/packages/omnisharp/libexec/OmniSharp.dll'
+      local dotnet_cmd = 'dotnet'
+      local native_dotnet_10 = vim.fs.joinpath(vim.env.HOME, '.dotnet-arm64-10', 'dotnet')
+
+      if vim.uv.os_uname().machine == 'arm64' then
+        if vim.uv.fs_stat(native_dotnet_10) then
+          dotnet_cmd = native_dotnet_10
+        elseif vim.uv.fs_stat '/usr/local/share/dotnet/dotnet' then
+          dotnet_cmd = '/usr/local/share/dotnet/dotnet'
+        end
+      end
+
+      local function find_csharp_root(bufnr)
+        local path = vim.api.nvim_buf_get_name(bufnr)
+        if path == '' then
+          return vim.uv.cwd()
+        end
+
+        local function has_project_files(dir)
+          return #vim.fn.globpath(dir, '*.sln', false, true) > 0 or #vim.fn.globpath(dir, '*.csproj', false, true) > 0
+        end
+
+        local start_dir = vim.fs.dirname(path)
+        if has_project_files(start_dir) then
+          return start_dir
+        end
+
+        for dir in vim.fs.parents(start_dir) do
+          if vim.uv.fs_stat(vim.fs.joinpath(dir, 'global.json')) or vim.uv.fs_stat(vim.fs.joinpath(dir, 'Directory.Build.props')) or has_project_files(dir) then
+            return dir
+          end
+        end
+
+        return vim.fs.root(bufnr, '.git') or start_dir
+      end
+
+      vim.lsp.config('omnisharp', {
+        cmd = {
+          dotnet_cmd,
+          omnisharp_dll,
+          '-z',
+          '--hostPID',
+          tostring(vim.fn.getpid()),
+          'DotNet:enablePackageRestore=false',
+          '--encoding',
+          'utf-8',
+          '--languageserver',
+        },
+        filetypes = { 'cs', 'vb' },
+        root_dir = function(bufnr, on_dir)
+          on_dir(find_csharp_root(bufnr))
+        end,
+        capabilities = {
+          workspace = {
+            workspaceFolders = false,
+          },
+        },
+        handlers = {
+          ['textDocument/definition'] = omnisharp_extended.definition_handler,
+          ['textDocument/typeDefinition'] = omnisharp_extended.type_definition_handler,
+          ['textDocument/references'] = omnisharp_extended.references_handler,
+          ['textDocument/implementation'] = omnisharp_extended.implementation_handler,
+        },
+        enable_editorconfig_support = true,
+        enable_ms_build_load_projects_on_demand = false,
+        enable_roslyn_analyzers = true,
+        enable_import_completion = true,
+        organize_imports_on_format = true,
+        settings = {
+          FormattingOptions = {
+            EnableEditorConfigSupport = true,
+            OrganizeImports = true,
+          },
+          RoslynExtensionsOptions = {
+            EnableAnalyzersSupport = true,
+            EnableImportCompletion = true,
+            EnableDecompilationSupport = true,
+            AnalyzeOpenDocumentsOnly = false,
+          },
+        },
+      })
 
       vim.lsp.enable(run_lang_servers)
     end,

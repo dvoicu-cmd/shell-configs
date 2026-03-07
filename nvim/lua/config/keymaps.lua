@@ -14,6 +14,7 @@ vim.keymap.set('n', '<leader>i', '<cmd>GuessIndent<CR>', { desc = '[I]ndent: gue
 -- vim.keymap.set('n', '<leader>e', '<cmd>Explore<CR>', { desc = '[E]xplore filesystem'}) -- shortcut to explore fs.
 vim.keymap.set('n', '<leader>e', '<cmd>Oil<CR>', { desc = '[E]xplore filesystem'}) -- Oil replaces explore
 vim.keymap.set('n', '<leader>r', '<cmd>checktime<CR>', { desc = '[R]eload files' })
+vim.keymap.set('n', '<leader>w', '<cmd>wa<CR>', { desc = '[W]rite all buffers' })
 
 -- Toggle indent lines
 vim.keymap.set('n', '<leader>ti', function()
