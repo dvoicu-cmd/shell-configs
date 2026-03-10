@@ -28,6 +28,14 @@ eval "$(pyenv init - zsh)"
 # c++ & c compiler config
 alias g++="g++ -std=c++20"
 
+# History behavior
+HISTSIZE=50000
+SAVEHIST=50000
+setopt hist_ignore_dups
+setopt share_history
+setopt inc_append_history
+setopt extended_history
+
 # Print ascii art when done
 ASCII_ART=$HOME/smile.txt
 echo "$(cat $ASCII_ART)"
@@ -89,6 +97,13 @@ opencode-stop() {
 alias opencode-down='opencode-stop'
 alias opencode-serve='opencode-export'
 
+# Enable zsh completion system (Tab completion with menu selection).
+autoload -Uz compinit
+compinit
+zstyle ':completion:*' menu select
+zstyle ':completion:*' matcher-list 'm:{a-z}={A-Za-z}'
+zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
+
 
 # bun completions
 [ -s "/Users/dvoicu/.bun/_bun" ] && source "/Users/dvoicu/.bun/_bun"
@@ -97,3 +112,22 @@ alias opencode-serve='opencode-export'
 export BUN_INSTALL="$HOME/.bun"
 export PATH="$BUN_INSTALL/bin:$PATH"
 export PATH="$HOME/.local/bin:$PATH"
+
+# Show current VCS branch in the prompt.
+autoload -Uz add-zsh-hook vcs_info colors
+colors
+setopt prompt_subst
+zstyle ':vcs_info:*' use-prompt-escapes true
+zstyle ':vcs_info:git:*' formats ' %F{#d7834f}- git:[%b]%f'
+zstyle ':vcs_info:*' enable git
+add-zsh-hook precmd vcs_info
+PROMPT='%n@%m %1~${vcs_info_msg_0_} %# '
+RPROMPT=
+
+# Enable richer zsh globbing so you can recurse and filter files without find.
+setopt extended_glob
+# Examples: ls **/*.ts (recursive), rm **/*.log(.) (regular files only), print -l **/*(.om[1,10]) (10 oldest files).
+
+# Let directory paths behave like `cd` so you can jump around faster.
+setopt auto_cd
+# Example: typing `..`, `~/Desktop`, or `project/src` changes into that directory.
