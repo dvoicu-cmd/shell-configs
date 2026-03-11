@@ -5,21 +5,21 @@
 --
 -- disable arrow keys, space is leader key
 vim.keymap.set('n', '<Esc>', '<cmd>nohlsearch<CR>') -- Clear highlights -> :help mapleader
-vim.keymap.set('n', '<leader>d', vim.diagnostic.setloclist, { desc =  "[D]iagnostics"})
+vim.keymap.set('n', '<leader>d', vim.diagnostic.setloclist, { desc = '[D]iagnostics' })
 vim.keymap.set('n', '<left>', '<cmd>echo "Use h to move!!"<CR>') -- Disable arrow keys.
 vim.keymap.set('n', '<right>', '<cmd>echo "Use l to move!!"<CR>')
 vim.keymap.set('n', '<up>', '<cmd>echo "Use k to move!!"<CR>')
 vim.keymap.set('n', '<down>', '<cmd>echo "Use j to move!!"<CR>')
 vim.keymap.set('n', '<leader>i', '<cmd>GuessIndent<CR>', { desc = '[I]ndent: guess and set' }) -- shortcut to guess indent plugin.
 -- vim.keymap.set('n', '<leader>e', '<cmd>Explore<CR>', { desc = '[E]xplore filesystem'}) -- shortcut to explore fs.
-vim.keymap.set('n', '<leader>e', '<cmd>Oil<CR>', { desc = '[E]xplore filesystem'}) -- Oil replaces explore
+vim.keymap.set('n', '<leader>e', '<cmd>Oil<CR>', { desc = '[E]xplore filesystem' }) -- Oil replaces explore
 vim.keymap.set('n', '<leader>r', '<cmd>checktime<CR>', { desc = '[R]eload files' })
 vim.keymap.set('n', '<leader>w', '<cmd>wa<CR>', { desc = '[W]rite all buffers' })
 
 -- Toggle indent lines
 vim.keymap.set('n', '<leader>ti', function()
-  vim.cmd('IndentTggle')
-end, { desc = '[T]oggle [I]ndent lines'})
+  vim.cmd 'IndentTggle'
+end, { desc = '[T]oggle [I]ndent lines' })
 
 -- Toggle relative lines
 vim.keymap.set('n', '<leader>tl', function()
@@ -29,6 +29,97 @@ vim.keymap.set('n', '<leader>tl', function()
     vim.o.relativenumber = true
   end
 end, { desc = '[T]oggle [L]ine realativity' })
+
+-- Toggle transparent backgrounds (Normal/float UI groups)
+local saved_highlight_groups = nil
+
+if vim.g.transparent_background_enabled == nil then
+  vim.g.transparent_background_enabled = false
+end
+
+local transparent_groups = {
+  'Normal',
+  'NormalNC',
+  'NormalFloat',
+  'FloatBorder',
+  'SignColumn',
+  'EndOfBuffer',
+}
+
+local function capture_highlight_groups()
+  local captured = {}
+  for _, group in ipairs(transparent_groups) do
+    local ok, hl = pcall(vim.api.nvim_get_hl, 0, { name = group, link = false })
+    if ok then
+      captured[group] = hl
+    end
+  end
+  return captured
+end
+
+local function set_transparent_backgrounds()
+  for _, group in ipairs(transparent_groups) do
+    local ok, hl = pcall(vim.api.nvim_get_hl, 0, { name = group, link = false })
+    if ok and hl then
+      local updated = vim.deepcopy(hl)
+      updated.bg = 'NONE'
+      vim.api.nvim_set_hl(0, group, updated)
+    end
+  end
+end
+
+local function restore_backgrounds()
+  if not saved_highlight_groups then
+    return
+  end
+
+  for _, group in ipairs(transparent_groups) do
+    local hl = saved_highlight_groups[group]
+    if hl then
+      vim.api.nvim_set_hl(0, group, hl)
+    end
+  end
+end
+
+local function enable_transparency()
+  saved_highlight_groups = capture_highlight_groups()
+  set_transparent_backgrounds()
+  vim.g.transparent_background_enabled = true
+end
+
+local function disable_transparency()
+  restore_backgrounds()
+  vim.g.transparent_background_enabled = false
+end
+
+local transparency_augroup = vim.api.nvim_create_augroup('user_transparency_toggle', { clear = true })
+
+vim.api.nvim_create_autocmd('ColorScheme', {
+  group = transparency_augroup,
+  callback = function()
+    if not vim.g.transparent_background_enabled then
+      return
+    end
+
+    saved_highlight_groups = capture_highlight_groups()
+    set_transparent_backgrounds()
+  end,
+})
+
+if vim.g.transparent_background_enabled then
+  enable_transparency()
+end
+
+vim.keymap.set('n', '<leader>tt', function()
+  if vim.g.transparent_background_enabled then
+    disable_transparency()
+    vim.notify('Transparency disabled', vim.log.levels.INFO)
+    return
+  end
+
+  enable_transparency()
+  vim.notify('Transparency enabled', vim.log.levels.INFO)
+end, { desc = '[T]oggle [T]ransparency' })
 
 -- Toggle hidden files in Oil
 vim.keymap.set('n', '<leader>th', function()
@@ -56,11 +147,11 @@ local function run_live_preview_command(subcommand)
 end
 
 local function stop_live_preview()
-  run_live_preview_command('close')
+  run_live_preview_command 'close'
 end
 
 local function pick_live_preview()
-  run_live_preview_command('pick')
+  run_live_preview_command 'pick'
 end
 
 vim.keymap.set('n', '<leader>pl', stop_live_preview, { desc = '[P]review: [L]ights out' })
@@ -78,85 +169,83 @@ local function run_gitsigns_command(subcommand)
 end
 
 vim.keymap.set('n', '<leader>gg', function()
-  run_gitsigns_command('preview_hunk')
+  run_gitsigns_command 'preview_hunk'
 end, { desc = '[G]it: [G]et preview hunk' })
 
 vim.keymap.set('n', '<leader>gn', function()
-  run_gitsigns_command('next_hunk')
+  run_gitsigns_command 'next_hunk'
 end, { desc = '[G]it: [N]ext hunk' })
 
 vim.keymap.set('n', '<leader>gp', function()
-  run_gitsigns_command('prev_hunk')
+  run_gitsigns_command 'prev_hunk'
 end, { desc = '[G]it: [P]revious hunk' })
 
 vim.keymap.set('n', '<leader>gs', function()
-  run_gitsigns_command('stage_hunk')
+  run_gitsigns_command 'stage_hunk'
 end, { desc = '[G]it: [S]tage hunk' })
 
 vim.keymap.set('n', '<leader>gr', function()
-  run_gitsigns_command('reset_hunk')
+  run_gitsigns_command 'reset_hunk'
 end, { desc = '[G]it: [R]evert hunk' })
 
 vim.keymap.set('n', '<leader>gb', function()
-  run_gitsigns_command('blame_line')
+  run_gitsigns_command 'blame_line'
 end, { desc = '[G]it: [B]lame line' })
 
 vim.keymap.set('n', '<leader>gd', function()
-  run_gitsigns_command('diffthis')
+  run_gitsigns_command 'diffthis'
 end, { desc = '[G]it: [D]iff this' })
 
 -- [A]I (opencode)
 local function set_opencode_keymaps()
   -- Primary ask
-  vim.keymap.set({ "n", "x" }, "<leader>aa", function()
-    if vim.bo.buftype == "" and vim.api.nvim_buf_get_name(0) ~= "" then
-      local ok = pcall(vim.cmd, "silent update")
+  vim.keymap.set({ 'n', 'x' }, '<leader>aa', function()
+    if vim.bo.buftype == '' and vim.api.nvim_buf_get_name(0) ~= '' then
+      local ok = pcall(vim.cmd, 'silent update')
       if not ok then
-        vim.notify("Could not save current buffer before opencode ask", vim.log.levels.WARN)
+        vim.notify('Could not save current buffer before opencode ask', vim.log.levels.WARN)
         return
       end
     end
-    vim.notify("Saved current buffer. Ensure to save other buffers when being agentic.")
-    require("opencode").ask("@this: ", { submit = true })
-  end, { desc = "[A]I: [A]sk opencode" })
+    vim.notify 'Saved current buffer. Ensure to save other buffers when being agentic.'
+    require('opencode').ask('@this: ', { submit = true })
+  end, { desc = '[A]I: [A]sk opencode' })
 
   -- Agent/session controls
-  vim.keymap.set("n", "<leader>an", function()
-    require("opencode").command("session.new")
-  end, { desc = "[A]I: [N]ew session" })
-  vim.keymap.set("n", "<leader>al", function()
-    require("opencode").select_server()
-  end, { desc = "[A]I: [L]ist Opencode exports" })
-  vim.keymap.set("n", "<leader>ap", function()
-    local current_port = vim.g.opencode_opts
-      and vim.g.opencode_opts.server
-      and vim.g.opencode_opts.server.port
+  vim.keymap.set('n', '<leader>an', function()
+    require('opencode').command 'session.new'
+  end, { desc = '[A]I: [N]ew session' })
+  vim.keymap.set('n', '<leader>al', function()
+    require('opencode').select_server()
+  end, { desc = '[A]I: [L]ist Opencode exports' })
+  vim.keymap.set('n', '<leader>ap', function()
+    local current_port = vim.g.opencode_opts and vim.g.opencode_opts.server and vim.g.opencode_opts.server.port
 
     vim.ui.input({
-      prompt = "Opencode port: ",
-      default = current_port and tostring(current_port) or "",
+      prompt = 'Opencode port: ',
+      default = current_port and tostring(current_port) or '',
     }, function(input)
       if not input then
         return
       end
 
       local trimmed = vim.trim(input)
-      if trimmed == "" then
+      if trimmed == '' then
         return
       end
 
       local port = tonumber(trimmed)
       if not port or port < 1 or port > 65535 or port ~= math.floor(port) then
-        vim.notify("Invalid port. Expected an integer between 1 and 65535.", vim.log.levels.ERROR)
+        vim.notify('Invalid port. Expected an integer between 1 and 65535.', vim.log.levels.ERROR)
         return
       end
 
-      local ok = pcall(vim.api.nvim_cmd, { cmd = "OpencodeSetPort", args = { tostring(port) } }, {})
+      local ok = pcall(vim.api.nvim_cmd, { cmd = 'OpencodeSetPort', args = { tostring(port) } }, {})
       if not ok then
-        vim.notify("Could not set opencode port", vim.log.levels.ERROR)
+        vim.notify('Could not set opencode port', vim.log.levels.ERROR)
       end
     end)
-  end, { desc = "[A]I: set [P]ort" })
+  end, { desc = '[A]I: set [P]ort' })
 end
 
 set_opencode_keymaps()

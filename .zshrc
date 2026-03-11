@@ -102,7 +102,11 @@ autoload -Uz compinit
 compinit
 zstyle ':completion:*' menu select
 zstyle ':completion:*' matcher-list 'm:{a-z}={A-Za-z}'
-zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
+if [[ -n "$LS_COLORS" ]]; then
+  zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}" 'di=38;2;69;125;255'
+else
+  zstyle ':completion:*' list-colors 'di=38;2;69;125;255'
+fi
 
 
 # bun completions
@@ -121,7 +125,7 @@ zstyle ':vcs_info:*' use-prompt-escapes true
 zstyle ':vcs_info:git:*' formats ' %F{#d7834f}- git:[%b]%f'
 zstyle ':vcs_info:*' enable git
 add-zsh-hook precmd vcs_info
-PROMPT='%n@%m %1~${vcs_info_msg_0_} %# '
+PROMPT='%F{#5faf5f}%n@%m%f %F{#457dff}%1~%f${vcs_info_msg_0_} %F{#5faf5f}%#%f '
 RPROMPT=
 
 # Enable richer zsh globbing so you can recurse and filter files without find.
@@ -131,3 +135,7 @@ setopt extended_glob
 # Let directory paths behave like `cd` so you can jump around faster.
 setopt auto_cd
 # Example: typing `..`, `~/Desktop`, or `project/src` changes into that directory.
+
+# Toggle macOS desktop icons/files visibility.
+alias desktop-hide='defaults write com.apple.finder CreateDesktop -bool false && killall Finder'
+alias desktop-show='defaults write com.apple.finder CreateDesktop -bool true && killall Finder'

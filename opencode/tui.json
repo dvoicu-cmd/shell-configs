@@ -1,6 +1,6 @@
 {
   "$schema": "https://opencode.ai/tui.json",
-  "theme": "system",
+  "theme": "ghostty-transparent",
   "keybinds": {
     "agent_cycle": "tab",
     "agent_cycle_reverse": "shift+tab"

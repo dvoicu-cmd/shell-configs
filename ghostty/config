@@ -1,0 +1,18 @@
+# Ghostty config (XDG path)
+# Primary editable config file for easier access.
+
+theme = Catppuccin Frappe
+background = #1f1f1f
+foreground = #d0d0d0
+palette = 2=#5faf5f
+palette = 4=#457dff
+palette = 6=#5fd7ff
+palette = 10=#87d787
+palette = 12=#6f9bff
+palette = 14=#87d7ff
+selection-background = #3a3a3a
+selection-foreground = #f2f2f2
+cursor-color = #d7834f
+background-opacity = 0.97
+background-opacity-cells = true
+font-feature = -calt
