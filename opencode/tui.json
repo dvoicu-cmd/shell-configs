@@ -2,7 +2,15 @@
   "$schema": "https://opencode.ai/tui.json",
   "theme": "ghostty-transparent",
   "keybinds": {
+    "leader": "ctrl+space",
+    "app_exit": "ctrl+c,<leader>q",
+    "input_delete_to_line_start": "ctrl+u,super+backspace",
+    "input_delete": "none",
+    "input_newline": "alt+return",
+    "input_delete_to_line_end": "none",
     "agent_cycle": "tab",
-    "agent_cycle_reverse": "shift+tab"
+    "agent_cycle_reverse": "shift+tab",
+    "messages_last_user": "ctrl+alt+up",
+    "messages_next": "ctrl+alt+down"
   }
 }

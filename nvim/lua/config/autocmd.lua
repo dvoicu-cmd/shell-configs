@@ -7,7 +7,7 @@ vim.api.nvim_create_autocmd('User', {
   pattern = 'LazyDone',
   callback = function()
     -- See `:help telescope.builtin`
-    local builtin = require ('telescope.builtin')
+    local builtin = require 'telescope.builtin'
     vim.keymap.set('n', '<leader>sh', builtin.help_tags, { desc = '[S]earch [H]elp' })
     vim.keymap.set('n', '<leader>sk', builtin.keymaps, { desc = '[S]earch [K]eymaps' })
     vim.keymap.set('n', '<leader>sf', builtin.find_files, { desc = '[S]earch [F]iles' })
@@ -22,7 +22,7 @@ vim.api.nvim_create_autocmd('User', {
     vim.keymap.set('n', '<leader>/', function()
       builtin.current_buffer_fuzzy_find(require('telescope.themes').get_dropdown {
         winblend = 10,
-        previewer = false
+        previewer = false,
       })
     end, { desc = '[/] Fuzzily search in current buffer' })
     -- Recursive search from the current directory
@@ -36,24 +36,37 @@ vim.api.nvim_create_autocmd('User', {
     end, { desc = '[S]earch [/] in Open Files' })
 
     -- Harpoon keymaps
-    local harpoon = require("harpoon")
+    local harpoon = require 'harpoon'
     harpoon:setup()
-    vim.keymap.set("n", "<C-h>", function()
+    vim.keymap.set('n', '<C-h>', function()
       harpoon:list():add()
-      local filename = vim.fn.expand("%:t")
+      local filename = vim.fn.expand '%:t'
       local line = vim.api.nvim_win_get_cursor(0)[1]
-      vim.notify(string.format("struck <%s> @ln:%d", filename, line))
-    end, { desc = "[H]arpoon" })
-    vim.keymap.set("n", "<leader>hl", function() harpoon.ui:toggle_quick_menu(harpoon:list()) end, { desc = "[H]arpoon [L]ist" })
-    vim.keymap.set("n", "<leader>h1", function() harpoon:list():select(1) end, { desc = "[H]arpoon 1"} )
-    vim.keymap.set("n", "<leader>h2", function() harpoon:list():select(2) end, { desc = "[H]arpoon 2"} )
-    vim.keymap.set("n", "<leader>h3", function() harpoon:list():select(3) end, { desc = "[H]arpoon 3"} )
-    vim.keymap.set("n", "<leader>h4", function() harpoon:list():select(4) end, { desc = "[H]arpoon 4"} )
+      vim.notify(string.format('struck <%s> @ln:%d', filename, line))
+    end, { desc = '[H]arpoon' })
+    vim.keymap.set('n', '<leader>hl', function()
+      harpoon.ui:toggle_quick_menu(harpoon:list())
+    end, { desc = '[H]arpoon [L]ist' })
+    vim.keymap.set('n', '<leader>h1', function()
+      harpoon:list():select(1)
+    end, { desc = '[H]arpoon 1' })
+    vim.keymap.set('n', '<leader>h2', function()
+      harpoon:list():select(2)
+    end, { desc = '[H]arpoon 2' })
+    vim.keymap.set('n', '<leader>h3', function()
+      harpoon:list():select(3)
+    end, { desc = '[H]arpoon 3' })
+    vim.keymap.set('n', '<leader>h4', function()
+      harpoon:list():select(4)
+    end, { desc = '[H]arpoon 4' })
     -- Toggle previous & next buffers stored within Harpoon list
-    vim.keymap.set("n", "<leader>hp", function() harpoon:list():prev() end, { desc = "[H]arpoon [P]rev" })
-    vim.keymap.set("n", "<leader>hn", function() harpoon:list():next() end, { desc = "[H]arpoon, [N]ext" })
-
-  end
+    vim.keymap.set('n', '<leader>hp', function()
+      harpoon:list():prev()
+    end, { desc = '[H]arpoon [P]rev' })
+    vim.keymap.set('n', '<leader>hn', function()
+      harpoon:list():next()
+    end, { desc = '[H]arpoon, [N]ext' })
+  end,
 })
 
 -- LSP speceific keybinds
@@ -62,6 +75,8 @@ vim.api.nvim_create_autocmd('LspAttach', {
   -- Create group for the keybinds here
   group = vim.api.nvim_create_augroup('lsp-attach', { clear = true }),
   callback = function(event)
+    local telescope_builtin = require 'telescope.builtin'
+
     -- Remove built-in LSP defaults so custom mappings win
     local function safe_del(mode, lhs)
       pcall(vim.keymap.del, mode, lhs, { buffer = event.buf })
@@ -81,6 +96,52 @@ vim.api.nvim_create_autocmd('LspAttach', {
       mode = mode or 'n'
       vim.keymap.set(mode, keys, func, { buffer = event.buf, desc = 'LSP: ' .. desc })
     end
+
+    local function list_document_references()
+      local current_buf = event.buf
+      local current_file = vim.api.nvim_buf_get_name(current_buf)
+
+      vim.lsp.buf.references({ includeDeclaration = false }, {
+        on_list = function(list)
+          local seen = {}
+          local items = vim.tbl_filter(function(item)
+            if item.bufnr ~= current_buf and item.filename ~= current_file then
+              return false
+            end
+
+            local key = table.concat({
+              tostring(item.bufnr or item.filename or ''),
+              tostring(item.lnum or 0),
+              tostring(item.col or 0),
+              item.text or '',
+            }, ':')
+
+            if seen[key] then
+              return false
+            end
+
+            seen[key] = true
+            return true
+          end, list.items or {})
+
+          if vim.tbl_isempty(items) then
+            vim.notify('No references found in current file', vim.log.levels.INFO)
+            return
+          end
+
+          vim.fn.setloclist(0, {}, ' ', {
+            title = 'Uses in File',
+            items = items,
+            context = list.context,
+          })
+          telescope_builtin.loclist {
+            prompt_title = 'Uses in File',
+            initial_mode = 'normal',
+          }
+        end,
+      })
+    end
+
     -- Built-in defaults (explicit for which-key)
     map('K', vim.lsp.buf.hover, 'Hover')
     map('<C-s>', vim.lsp.buf.signature_help, 'Signature Help', 'i')
@@ -104,30 +165,30 @@ vim.api.nvim_create_autocmd('LspAttach', {
     map('gra', vim.lsp.buf.code_action, '[G]oto Code [A]ction', { 'n', 'x' })
     map('<leader>la', vim.lsp.buf.code_action, 'Code Action', { 'n', 'x' })
     -- Find references for the word under your cursor.
-    map('grr', require('telescope.builtin').lsp_references, '[G]oto [R]eferences')
-    map('<leader>lR', require('telescope.builtin').lsp_references, 'References')
+    map('grr', telescope_builtin.lsp_references, '[G]oto [R]eferences')
+    map('<leader>lR', telescope_builtin.lsp_references, 'References')
+    map('<leader>lu', list_document_references, 'Uses in File')
     -- Jump to the implementation of the word under your cursor.
-    map('gri', require('telescope.builtin').lsp_implementations, '[G]oto [I]mplementation')
-    map('<leader>li', require('telescope.builtin').lsp_implementations, 'Implementation')
+    map('gri', telescope_builtin.lsp_implementations, '[G]oto [I]mplementation')
+    map('<leader>li', telescope_builtin.lsp_implementations, 'Implementation')
     -- Jump to the definition of the word under your cursor.
     --  To jump back, press <C-t>.
-    map('grd', require('telescope.builtin').lsp_definitions, '[G]oto [D]efinition')
-    map('<leader>ld', require('telescope.builtin').lsp_definitions, 'Definition')
+    map('grd', telescope_builtin.lsp_definitions, '[G]oto [D]efinition')
+    map('<leader>ld', telescope_builtin.lsp_definitions, 'Definition')
     -- Jump to declaration. NOT definition
     --  For example, in C this would take you to the header.
     map('grD', vim.lsp.buf.declaration, '[G]oto [D]eclaration')
     map('<leader>lD', vim.lsp.buf.declaration, 'Declaration')
     -- Fuzzy find all the symbols in your current document.
-    map('gO', require('telescope.builtin').lsp_document_symbols, 'Open Document Symbols')
-    map('<leader>lo', require('telescope.builtin').lsp_document_symbols, 'Document Symbols')
+    map('gO', telescope_builtin.lsp_document_symbols, 'Open Document Symbols')
+    map('<leader>lo', telescope_builtin.lsp_document_symbols, 'Document Symbols')
     -- Fuzzy find all the symbols in your current workspace.
-    map('gW', require('telescope.builtin').lsp_dynamic_workspace_symbols, 'Open Workspace Symbols')
-    map('<leader>lW', require('telescope.builtin').lsp_dynamic_workspace_symbols, 'Workspace Symbols')
+    map('gW', telescope_builtin.lsp_dynamic_workspace_symbols, 'Open Workspace Symbols')
+    map('<leader>lW', telescope_builtin.lsp_dynamic_workspace_symbols, 'Workspace Symbols')
     -- Jump to the type of the word under your cursor.
     --  the definition of its *type*, not where it was *defined*.
-    map('grt', require('telescope.builtin').lsp_type_definitions, '[G]oto [T]ype Definition')
-    map('<leader>lt', require('telescope.builtin').lsp_type_definitions, 'Type Definition')
-
+    map('grt', telescope_builtin.lsp_type_definitions, '[G]oto [T]ype Definition')
+    map('<leader>lt', telescope_builtin.lsp_type_definitions, 'Type Definition')
   end,
 })
 
@@ -146,7 +207,7 @@ vim.api.nvim_create_autocmd({ 'FocusGained', 'TermClose', 'TermLeave', 'BufEnter
   group = file_sync,
   callback = function()
     if vim.fn.mode() ~= 'c' then
-      vim.cmd('checktime')
+      vim.cmd 'checktime'
     end
   end,
 })

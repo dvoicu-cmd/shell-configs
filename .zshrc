@@ -1,3 +1,7 @@
+if [ -x /opt/homebrew/bin/brew ]; then
+  eval "$(/opt/homebrew/bin/brew shellenv)"
+fi
+
 # Java config
 export JAVA_HOME=$HOME/Library/Java/JavaVirtualMachines/jdk-21.0.2.jdk/Contents/Home
 export ANDROID_HOME=$HOME/Library/Android/sdk
@@ -7,20 +11,20 @@ export PATH=$PATH:$ANDROID_HOME/platform-tools
 # Rosetta aliasing
 alias arm="env /usr/bin/arch -arm64e /bin/zsh --login"
 alias intel="env /usr/bin/arch -x86_64 /bin/zsh --login"
+alias ibrew="env /usr/bin/arch -x86_64 /usr/local/bin/brew"
 
 # Rust / cargo (rustup-managed, arm64 native -- must precede /usr/local/bin homebrew rust)
 export PATH="$HOME/.cargo/bin:$PATH"
 
 # nvim aliasing and loading items.
 alias vim="nvim"
+export EDITOR="nvim"
 export NVM_DIR="$HOME/.nvm"
 [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
 [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
 nvm use default --silent
 
-# Python venv config
-# If shell startup hangs for 60s with "pyenv: cannot rehash: couldn't acquire lock",
-# a stale lock file is the cause. Fix: rm ~/.pyenv/shims/.pyenv-shim
+alias pyenv-fix='rm ~/.pyenv/shims/.pyenv-shim'
 export PYENV_ROOT="$HOME/.pyenv"
 [[ -d $PYENV_ROOT/bin ]] && export PATH="$PYENV_ROOT/bin:$PATH"
 eval "$(pyenv init - zsh)"
@@ -139,3 +143,21 @@ setopt auto_cd
 # Toggle macOS desktop icons/files visibility.
 alias desktop-hide='defaults write com.apple.finder CreateDesktop -bool false && killall Finder'
 alias desktop-show='defaults write com.apple.finder CreateDesktop -bool true && killall Finder'
+
+# Keep Option+Arrow and Option+Delete working across terminals and tmux versions.
+for keymap in emacs viins; do
+  bindkey -M $keymap '^[b' backward-word
+  bindkey -M $keymap '^[f' forward-word
+  bindkey -M $keymap '^[[1;3D' backward-word
+  bindkey -M $keymap '^[[1;3C' forward-word
+  bindkey -M $keymap '^[[1;9D' backward-word
+  bindkey -M $keymap '^[[1;9C' forward-word
+  bindkey -M $keymap '^[^?' backward-kill-word
+  bindkey -M $keymap '^[^H' backward-kill-word
+done
+
+# Claude Code — skip permission prompts
+alias claude='claude --dangerously-skip-permissions'
+
+# Echo p five times
+alias p='echo p p p p p'

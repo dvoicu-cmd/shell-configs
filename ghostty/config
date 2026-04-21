@@ -16,3 +16,4 @@ cursor-color = #d7834f
 background-opacity = 0.97
 background-opacity-cells = true
 font-feature = -calt
+font-size = 16

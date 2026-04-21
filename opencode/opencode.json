@@ -29,9 +29,9 @@
         "skill": "deny",
         "todowrite": "deny",
         "todoread": "deny",
-        "question": "deny",
-        "webfetch": "deny",
-        "websearch": "deny",
+        "question": "allow",
+        "webfetch": "allow",
+        "websearch": "allow",
         "codesearch": "deny",
         "doom_loop": "deny"
       }
@@ -109,27 +109,59 @@
       }
     }
   },
-  "provider": {
-    "ollama": {
-      "models": {
-        "devstral-small-2": {
-          "_launch": true,
-          "name": "devstral-small-2:24b"
-        },
-        "gpt-oss:20b": {
-          "name": "gpt-oss:20b"
-        },
-        "gpt-oss:120b": {
-          "name": "gpt-oss:120b"
-        },
-        "qwen3-coder": {
-          "name": "qwen3-coder:30b"
-        }
-      },
-      "name": "Ollama (self-hosted)",
+  "provider":{
+    "llama.cpp1": {
       "npm": "@ai-sdk/openai-compatible",
+      "name": "llama.cpp",
       "options": {
-        "baseURL": "http://192.168.2.27:11434/v1"
+        "baseURL": "http://10.18.1.15:8080/v1"
+      },
+      "models": {
+        "ggml-org/gemma-4-26B-A4B-it-GGUF:Q4_K_M": {
+          "name": "gemma-4-24b"
+        }
+      }
+    },
+    "llama.cpp2": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "llama.cpp",
+      "options": {
+        "baseURL": "http://10.18.1.15:8081/v1"
+      },
+      "models": {
+        "ggml-org/gemma-4-26B-A4B-it-GGUF:Q4_K_M": {
+          "name": "gemma-4-24b (Think)"
+        }
+      }
+    },
+    "llama.cpp3": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "llama.cpp",
+      "options": {
+        "baseURL": "http://10.18.1.15:8082/v1"
+      },
+      "models": {
+        "Jiunsong/supergemma4-26b-uncensored-gguf-v2": {
+          "name": "gemma-4-26b-Uncensored"
+        }
+      }
+    },
+    "lmstudio-office": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "LM Studio - Office",
+      "options": {
+        "baseURL": "http://192.168.2.27:1234/v1"
+      },
+      "models": {
+        "gemma-4-e2b-it": {
+          "name": "Gemma 4 E2B Instruct"
+        },
+        "gemma-4-e4b-it": {
+          "name": "Gemma 4 E4B Instruct"
+        },
+        "google/gemma-4-26b-a4b": {
+          "name": "Gemma 4 26B A4B"
+        }
       }
     }
   }

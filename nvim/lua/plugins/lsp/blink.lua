@@ -2,9 +2,9 @@ return {
   'saghen/blink.cmp',
   dependencies = {
     'rafamadriz/friendly-snippets',
-    'fang2hou/blink-copilot',
+    -- 'fang2hou/blink-copilot',
   },
-  branch = "main",
+  branch = 'main',
   --version = '1.*',
   build = 'cargo build --release', -- you must install rustup on the nightly build to compile the fuzzy alg in rust.
   opts = {
@@ -31,23 +31,23 @@ return {
         'path', -- query filesystem for pathing
         'snippets', -- your shorthands (psvm for example)
         'buffer', -- reuse words you previously typed
-        'copilot', -- github copilot inline suggestions
+        -- 'copilot', -- github copilot inline suggestions
       },
       providers = {
-        copilot = {
-          name = 'copilot',
-          module = 'blink-copilot',
-          score_offset = 100, -- show copilot suggestions at the top
-          async = true,
-        },
+        -- copilot = {
+        --   name = 'copilot',
+        --   module = 'blink-copilot',
+        --   score_offset = 100, -- show copilot suggestions at the top
+        --   async = true,
+        -- },
       },
     },
 
     -- Use the rust fuzzy implementation
     -- Else, use lua for portability
-    fuzzy = { implementation = "prefer_rust_with_warning" },
+    fuzzy = { implementation = 'prefer_rust_with_warning' },
   },
-  opts_extend = { "sources.default" }
+  opts_extend = { 'sources.default' },
 
   -- as of 0.11 a lot of the capabilities settings are setup automatically.
   -- lsps talk to clients and state what they support and what they don't support.
@@ -57,5 +57,4 @@ return {
   -- Also how do snippets work?
   -- Come from lsp and from your own plugins (friendly-snippets)
   -- Runs vim.snippet.expand()
-
 }

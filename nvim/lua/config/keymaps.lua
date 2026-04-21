@@ -188,6 +188,10 @@ vim.keymap.set('n', '<leader>gr', function()
   run_gitsigns_command 'reset_hunk'
 end, { desc = '[G]it: [R]evert hunk' })
 
+vim.keymap.set('n', '<leader>gch', function()
+  run_gitsigns_command 'reset_buffer'
+end, { desc = '[G]it: [C]lear all [H]unks' })
+
 vim.keymap.set('n', '<leader>gb', function()
   run_gitsigns_command 'blame_line'
 end, { desc = '[G]it: [B]lame line' })
