@@ -21,7 +21,10 @@ return {
   -- Telescope configuration
   config = function()
     require('telescope').setup {
-      defaults = { previewer = false },
+      defaults = {
+        previewer = false,
+        initial_mode = "normal"
+      },
       pickers = {
         find_files = {
           previewer = true,

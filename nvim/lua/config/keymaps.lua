@@ -3,6 +3,7 @@
 -- -------------
 -- :help vim.keymap.set()
 --
+
 -- disable arrow keys, space is leader key
 vim.keymap.set('n', '<Esc>', '<cmd>nohlsearch<CR>') -- Clear highlights -> :help mapleader
 vim.keymap.set('n', '<leader>d', vim.diagnostic.setloclist, { desc = '[D]iagnostics' })
@@ -134,6 +135,61 @@ vim.keymap.set('n', '<leader>th', function()
     vim.notify('Open Oil first to toggle hidden files', vim.log.levels.INFO)
   end
 end, { desc = '[T]oggle [H]idden files' })
+
+local comment_continuation_flags = { 'c', 'r', 'o' }
+
+local function update_comment_continuation_flags(formatoptions, enabled)
+  for _, flag in ipairs(comment_continuation_flags) do
+    if enabled then
+      if not formatoptions:find(flag, 1, true) then
+        formatoptions = formatoptions .. flag
+      end
+    else
+      formatoptions = formatoptions:gsub(flag, '')
+    end
+  end
+
+  return formatoptions
+end
+
+local function apply_comment_continuation_to_buffer(bufnr)
+  if not vim.api.nvim_buf_is_loaded(bufnr) or vim.bo[bufnr].buftype ~= '' then
+    return
+  end
+
+  local formatoptions = vim.api.nvim_get_option_value('formatoptions', { buf = bufnr })
+  formatoptions = update_comment_continuation_flags(formatoptions, vim.g.comment_continuation_enabled)
+  vim.api.nvim_set_option_value('formatoptions', formatoptions, { buf = bufnr })
+end
+
+local function set_comment_continuation(enabled)
+  local global_formatoptions = vim.api.nvim_get_option_value('formatoptions', { scope = 'global' })
+  global_formatoptions = update_comment_continuation_flags(global_formatoptions, enabled)
+  vim.api.nvim_set_option_value('formatoptions', global_formatoptions, { scope = 'global' })
+
+  vim.g.comment_continuation_enabled = enabled
+
+  for _, bufnr in ipairs(vim.api.nvim_list_bufs()) do
+    apply_comment_continuation_to_buffer(bufnr)
+  end
+end
+
+local comment_continuation_group = vim.api.nvim_create_augroup('user_comment_continuation', { clear = true })
+
+vim.api.nvim_create_autocmd({ 'BufEnter', 'FileType' }, {
+  group = comment_continuation_group,
+  callback = function(event)
+    apply_comment_continuation_to_buffer(event.buf)
+  end,
+})
+
+set_comment_continuation(vim.g.comment_continuation_enabled)
+
+vim.keymap.set('n', '<leader>tc', function()
+  local enabled = not vim.g.comment_continuation_enabled
+  set_comment_continuation(enabled)
+  vim.notify(enabled and 'Comment continuation enabled' or 'Comment continuation disabled', vim.log.levels.INFO)
+end, { desc = '[T]oggle [C]omment continuation' })
 
 -- [P]review
 local function run_live_preview_command(subcommand)

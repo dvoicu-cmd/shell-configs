@@ -4,8 +4,7 @@ return {
     'rafamadriz/friendly-snippets',
     -- 'fang2hou/blink-copilot',
   },
-  branch = 'main',
-  --version = '1.*',
+  version = '1.*',
   build = 'cargo build --release', -- you must install rustup on the nightly build to compile the fuzzy alg in rust.
   opts = {
     -- Keybindings for autocompletions

@@ -8,8 +8,8 @@ return {
   -- Install the tree-sitter-cli binary. mac -> brew install tree-sittercli
   -- You are also gonna need a c compiler + curl
   -- dependencies = {},
-  opts = {},
   config = function()
+    local nvim_treesitter = require 'nvim-treesitter'
     local install_list = {
       'python',
       'c',
@@ -39,35 +39,44 @@ return {
       'typescript',
     }
 
-    require('nvim-treesitter').setup {
-      ensure_installed = install_list,
-      auto_install = true,
+    local site_parser_dir = vim.fn.stdpath 'data' .. '/site/parser/'
 
-      highlight = {
-        enable = true,
-      },
+    local function register_fallback_parser(lang)
+      if pcall(vim.treesitter.language.inspect, lang) then
+        return
+      end
 
-      incremental_selection = {
-        enable = true,
-        keymaps = {
-          -- TODO: set some of these keybinds
-          init_selection = false,
-          node_incremental = false,
-          scope_incremental = false,
-          node_decremental = false,
-        },
-      },
+      for _, path in ipairs(vim.api.nvim_get_runtime_file('parser/' .. lang .. '.so', true)) do
+        if not vim.startswith(path, site_parser_dir) then
+          local ok = pcall(vim.treesitter.language.add, lang, { path = path })
+          if ok and pcall(vim.treesitter.language.inspect, lang) then
+            return
+          end
+        end
+      end
+    end
 
-      -- textobjects module is bugged on arm64 right now.
-      -- textobjects sub module.
-      --textobjects = {
-      --  select = {
-      --    enable = true
-      --  }
-      --},
-
+    nvim_treesitter.setup {
       install_dir = vim.fn.stdpath 'data' .. '/site',
     }
+
+    nvim_treesitter.install(install_list)
+
+    for _, lang in ipairs(install_list) do
+      register_fallback_parser(lang)
+    end
+
+    local treesitter_group = vim.api.nvim_create_augroup('user_treesitter_start', { clear = true })
+    vim.api.nvim_create_autocmd('FileType', {
+      group = treesitter_group,
+      callback = function(event)
+        if vim.bo[event.buf].buftype ~= '' then
+          return
+        end
+
+        pcall(vim.treesitter.start, event.buf)
+      end,
+    })
 
     -- color scheme settings
     vim.cmd.colorscheme 'habamax'

@@ -65,10 +65,22 @@ return {
 
       -- c#
 
-      local omnisharp_extended = require 'omnisharp_extended'
-      local omnisharp_dll = vim.fn.stdpath 'data' .. '/mason/packages/omnisharp/libexec/OmniSharp.dll'
       local dotnet_cmd = 'dotnet'
       local native_dotnet_10 = vim.fs.joinpath(vim.env.HOME, '.dotnet-arm64-10', 'dotnet')
+      local servers_to_enable = vim.deepcopy(run_lang_servers)
+
+      local function resolve_omnisharp_dll()
+        local omnisharp_root = vim.fs.joinpath(vim.fn.stdpath 'data', 'mason', 'packages', 'omnisharp')
+
+        for _, path in ipairs {
+          vim.fs.joinpath(omnisharp_root, 'OmniSharp.dll'),
+          vim.fs.joinpath(omnisharp_root, 'libexec', 'OmniSharp.dll'),
+        } do
+          if vim.uv.fs_stat(path) then
+            return path
+          end
+        end
+      end
 
       if vim.uv.os_uname().machine == 'arm64' then
         if vim.uv.fs_stat(native_dotnet_10) then
@@ -102,53 +114,66 @@ return {
         return vim.fs.root(bufnr, '.git') or start_dir
       end
 
-      vim.lsp.config('omnisharp', {
-        cmd = {
-          dotnet_cmd,
-          omnisharp_dll,
-          '-z',
-          '--hostPID',
-          tostring(vim.fn.getpid()),
-          'DotNet:enablePackageRestore=false',
-          '--encoding',
-          'utf-8',
-          '--languageserver',
-        },
-        filetypes = { 'cs', 'vb' },
-        root_dir = function(bufnr, on_dir)
-          on_dir(find_csharp_root(bufnr))
-        end,
-        capabilities = {
-          workspace = {
-            workspaceFolders = false,
-          },
-        },
-        handlers = {
-          ['textDocument/definition'] = omnisharp_extended.definition_handler,
-          ['textDocument/typeDefinition'] = omnisharp_extended.type_definition_handler,
-          ['textDocument/references'] = omnisharp_extended.references_handler,
-          ['textDocument/implementation'] = omnisharp_extended.implementation_handler,
-        },
-        enable_editorconfig_support = true,
-        enable_ms_build_load_projects_on_demand = false,
-        enable_roslyn_analyzers = true,
-        enable_import_completion = true,
-        organize_imports_on_format = true,
-        settings = {
-          FormattingOptions = {
-            EnableEditorConfigSupport = true,
-            OrganizeImports = true,
-          },
-          RoslynExtensionsOptions = {
-            EnableAnalyzersSupport = true,
-            EnableImportCompletion = true,
-            EnableDecompilationSupport = true,
-            AnalyzeOpenDocumentsOnly = false,
-          },
-        },
-      })
+      local omnisharp_dll = resolve_omnisharp_dll()
+      if omnisharp_dll then
+        local omnisharp_extended = require 'omnisharp_extended'
 
-      vim.lsp.enable(run_lang_servers)
+        vim.lsp.config('omnisharp', {
+          cmd = {
+            dotnet_cmd,
+            omnisharp_dll,
+            '-z',
+            '--hostPID',
+            tostring(vim.fn.getpid()),
+            'DotNet:enablePackageRestore=false',
+            '--encoding',
+            'utf-8',
+            '--languageserver',
+          },
+          filetypes = { 'cs', 'vb' },
+          root_dir = function(bufnr, on_dir)
+            on_dir(find_csharp_root(bufnr))
+          end,
+          capabilities = {
+            workspace = {
+              workspaceFolders = false,
+            },
+          },
+          handlers = {
+            ['textDocument/definition'] = omnisharp_extended.definition_handler,
+            ['textDocument/typeDefinition'] = omnisharp_extended.type_definition_handler,
+            ['textDocument/references'] = omnisharp_extended.references_handler,
+            ['textDocument/implementation'] = omnisharp_extended.implementation_handler,
+          },
+          enable_editorconfig_support = true,
+          enable_ms_build_load_projects_on_demand = false,
+          enable_roslyn_analyzers = true,
+          enable_import_completion = true,
+          organize_imports_on_format = true,
+          settings = {
+            FormattingOptions = {
+              EnableEditorConfigSupport = true,
+              OrganizeImports = true,
+            },
+            RoslynExtensionsOptions = {
+              EnableAnalyzersSupport = true,
+              EnableImportCompletion = true,
+              EnableDecompilationSupport = true,
+              AnalyzeOpenDocumentsOnly = false,
+            },
+          },
+        })
+      else
+        servers_to_enable = vim.tbl_filter(function(server)
+          return server ~= 'omnisharp'
+        end, servers_to_enable)
+
+        vim.schedule(function()
+          vim.notify('OmniSharp is not installed in Mason yet. Reinstall it and restart Neovim.', vim.log.levels.WARN)
+        end)
+      end
+
+      vim.lsp.enable(servers_to_enable)
     end,
   },
 }

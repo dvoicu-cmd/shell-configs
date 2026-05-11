@@ -8,32 +8,32 @@ vim.api.nvim_create_autocmd('User', {
   callback = function()
     -- See `:help telescope.builtin`
     local builtin = require 'telescope.builtin'
-    vim.keymap.set('n', '<leader>sh', builtin.help_tags, { desc = '[S]earch [H]elp' })
-    vim.keymap.set('n', '<leader>sk', builtin.keymaps, { desc = '[S]earch [K]eymaps' })
     vim.keymap.set('n', '<leader>sf', builtin.find_files, { desc = '[S]earch [F]iles' })
     vim.keymap.set('n', '<leader>ss', builtin.spell_suggest, { desc = '[S]earch [S]pelling' })
-    vim.keymap.set('n', '<leader>st', builtin.builtin, { desc = '[S]earch [T]elescope Built-ins' })
     vim.keymap.set('n', '<leader>sw', builtin.grep_string, { desc = '[S]earch current [W]ord' })
     vim.keymap.set('n', '<leader>sg', builtin.live_grep, { desc = '[S]earch by [G]rep' })
     vim.keymap.set('n', '<leader>sd', builtin.diagnostics, { desc = '[S]earch [D]iagnostics' })
-    vim.keymap.set('n', '<leader>sr', builtin.resume, { desc = '[S]earch [R]esume' })
-    vim.keymap.set('n', '<leader>s.', builtin.oldfiles, { desc = '[S]earch Recent Files ("." for repeat)' })
-    vim.keymap.set('n', '<leader><leader>', builtin.buffers, { desc = '[ ] Find existing buffers' })
+    vim.keymap.set('n', '<leader>sr', builtin.oldfiles, { desc = '[S]earch [R]ecent Files'})
+    vim.keymap.set('n', '<leader>sb', builtin.buffers, { desc = '[S]earch [B]uffers' })
     vim.keymap.set('n', '<leader>/', function()
       builtin.current_buffer_fuzzy_find(require('telescope.themes').get_dropdown {
         winblend = 10,
         previewer = false,
+        initial_mode = 'insert',
       })
     end, { desc = '[/] Fuzzily search in current buffer' })
-    -- Recursive search from the current directory
-    -- make sure to install the binary of ripgrep
-    -- https://github.com/BurntSushi/ripgrep?tab=readme-ov-file#installation
     vim.keymap.set('n', '<leader>s/', function()
       builtin.live_grep {
         grep_open_files = true,
         prompt_title = 'Live Grep in Open Files',
       }
     end, { desc = '[S]earch [/] in Open Files' })
+    vim.keymap.set('n', '<leader>sh', function()
+      builtin.help_tags { initial_mode = 'insert' }
+    end, { desc = '[S]earch [H]elp' }) -- make insert default
+    vim.keymap.set('n', '<leader>sg', function()
+      builtin.live_grep { initial_mode = 'insert' }
+    end, { desc = '[S]earch by [G]rep' }) -- gotta make default insert
 
     -- Harpoon keymaps
     local harpoon = require 'harpoon'
@@ -97,51 +97,6 @@ vim.api.nvim_create_autocmd('LspAttach', {
       vim.keymap.set(mode, keys, func, { buffer = event.buf, desc = 'LSP: ' .. desc })
     end
 
-    local function list_document_references()
-      local current_buf = event.buf
-      local current_file = vim.api.nvim_buf_get_name(current_buf)
-
-      vim.lsp.buf.references({ includeDeclaration = false }, {
-        on_list = function(list)
-          local seen = {}
-          local items = vim.tbl_filter(function(item)
-            if item.bufnr ~= current_buf and item.filename ~= current_file then
-              return false
-            end
-
-            local key = table.concat({
-              tostring(item.bufnr or item.filename or ''),
-              tostring(item.lnum or 0),
-              tostring(item.col or 0),
-              item.text or '',
-            }, ':')
-
-            if seen[key] then
-              return false
-            end
-
-            seen[key] = true
-            return true
-          end, list.items or {})
-
-          if vim.tbl_isempty(items) then
-            vim.notify('No references found in current file', vim.log.levels.INFO)
-            return
-          end
-
-          vim.fn.setloclist(0, {}, ' ', {
-            title = 'Uses in File',
-            items = items,
-            context = list.context,
-          })
-          telescope_builtin.loclist {
-            prompt_title = 'Uses in File',
-            initial_mode = 'normal',
-          }
-        end,
-      })
-    end
-
     -- Built-in defaults (explicit for which-key)
     map('K', vim.lsp.buf.hover, 'Hover')
     map('<C-s>', vim.lsp.buf.signature_help, 'Signature Help', 'i')
@@ -166,8 +121,16 @@ vim.api.nvim_create_autocmd('LspAttach', {
     map('<leader>la', vim.lsp.buf.code_action, 'Code Action', { 'n', 'x' })
     -- Find references for the word under your cursor.
     map('grr', telescope_builtin.lsp_references, '[G]oto [R]eferences')
-    map('<leader>lR', telescope_builtin.lsp_references, 'References')
-    map('<leader>lu', list_document_references, 'Uses in File')
+    map('<leader>lR', telescope_builtin.lsp_references, '[R]eferences')
+    -- Find references of word
+    map('<leader>lu', function()
+      telescope_builtin.grep_string {
+        search = vim.fn.expand '<cword>',
+        search_dirs = { vim.api.nvim_buf_get_name(event.buf) },
+        prompt_title = 'Uses in file',
+      }
+    end, 'Uses in File')
+    map('<leader>lU', telescope_builtin.lsp_references, 'List all uses')
     -- Jump to the implementation of the word under your cursor.
     map('gri', telescope_builtin.lsp_implementations, '[G]oto [I]mplementation')
     map('<leader>li', telescope_builtin.lsp_implementations, 'Implementation')

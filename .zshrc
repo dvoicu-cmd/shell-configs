@@ -146,6 +146,8 @@ alias desktop-show='defaults write com.apple.finder CreateDesktop -bool true && 
 
 # Keep Option+Arrow and Option+Delete working across terminals and tmux versions.
 for keymap in emacs viins; do
+  bindkey -M $keymap '^A' beginning-of-line
+  bindkey -M $keymap '^E' end-of-line
   bindkey -M $keymap '^[b' backward-word
   bindkey -M $keymap '^[f' forward-word
   bindkey -M $keymap '^[[1;3D' backward-word
@@ -161,3 +163,6 @@ alias claude='claude --dangerously-skip-permissions'
 
 # Echo p five times
 alias p='echo p p p p p'
+
+# Keep zsh in emacs mode so Esc does not switch into vi command mode.
+bindkey -e

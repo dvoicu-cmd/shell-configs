@@ -43,7 +43,12 @@ vim.opt.relativenumber = true
 vim.opt.showmode = false -- status line plugin takes care of this
 vim.opt.breakindent = true
 vim.opt.list = true -- change whitespace characters in editor -> :help list & help listchars
-vim.opt.cursorline = true
+vim.opt.cursorline = false
+vim.opt.foldmethod = 'expr'
+vim.opt.foldexpr = 'nvim_treesitter#foldexpr()'
+vim.opt.foldenable = true
+vim.opt.foldlevel = 99
+vim.opt.foldlevelstart = 99
 
 -- funct opt
 vim.opt.undofile = true
@@ -60,14 +65,16 @@ vim.opt.tabstop = 4
 vim.opt.shiftwidth = 4
 vim.opt.expandtab = true
 vim.opt.virtualedit = 'block' -- make it so that virtual block can move in a full block on rs
+vim.opt.formatoptions:remove { 'c', 'r', 'o' }
 
 -- globals
 vim.g.have_nerd_font = false
 vim.g.mapleader = ' ' -- leader key
 vim.g.maplocalleader = ' '
+vim.g.comment_continuation_enabled = false
 vim.g.loaded_python3_provider = 0 --Failing to put this setting will cause slowdown on reading python files as nvim looks for a python3 provider. https://neovim.io/doc/user/provider.html
 do -- lualine face global variable 50/50 between the two profiles.
-  local profiles = { "mother", "rogue" }
+  local profiles = { 'mother', 'rogue' }
   math.randomseed(vim.loop.hrtime())
   vim.g.lualine_face_profile = profiles[math.random(#profiles)]
 end
