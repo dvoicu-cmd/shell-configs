@@ -9,6 +9,8 @@ return { -- Useful plugin to show you pending keybinds.
       { '<leader>c', group = '[C]laude' },
       { '<leader>9', group = '[9]9' },
       { '<leader>g', group = '[G]it' },
+      { '<leader>gc', group = '[G]it [C]onflicts' },
+      { '<leader>gcd', group = '[G]it [C]onflict [D]iff' },
       { '<leader>i', group = '[I]ndent' },
       { '<leader>l', group = '[L]SP' },
       { '<leader>p', group = '[P]review' },

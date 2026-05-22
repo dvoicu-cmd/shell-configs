@@ -125,6 +125,16 @@ if ! command -v ty >/dev/null 2>&1; then
   echo "Otherwise install it via your preferred method and ensure it is on PATH."
 fi
 
+if ! command -v delta >/dev/null 2>&1; then
+  echo "git-delta not found."
+  echo "resolve.nvim uses the 'delta' binary for conflict diff previews."
+  if [[ "${OS_NAME}" == "Darwin" ]]; then
+    echo "Install it with: brew install git-delta"
+  else
+    echo "Install it via your package manager or from https://github.com/dandavison/delta"
+  fi
+fi
+
 if ! command -v opencode >/dev/null 2>&1; then
   echo "opencode CLI not found."
   echo "If brew provides it, run: brew install opencode"

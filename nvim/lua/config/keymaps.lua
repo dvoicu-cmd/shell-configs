@@ -17,6 +17,39 @@ vim.keymap.set('n', '<leader>e', '<cmd>Oil<CR>', { desc = '[E]xplore filesystem'
 vim.keymap.set('n', '<leader>r', '<cmd>checktime<CR>', { desc = '[R]eload files' })
 vim.keymap.set('n', '<leader>w', '<cmd>wa<CR>', { desc = '[W]rite all buffers' })
 
+-- Built-in split resizing: <C-w>< and <C-w>> change width, <C-w>- and <C-w>+ change height, <C-w>= rebalances windows.
+
+if vim.g.diagnostics_enabled == nil then
+  vim.g.diagnostics_enabled = true
+end
+
+local function sync_inline_diagnostics(enabled)
+  local ok, inline_diagnostics = pcall(require, 'tiny-inline-diagnostic')
+  if not ok then
+    return
+  end
+
+  if enabled then
+    inline_diagnostics.enable()
+  else
+    inline_diagnostics.disable()
+  end
+end
+
+local function set_diagnostics_enabled(enabled)
+  vim.diagnostic.enable(enabled)
+  vim.g.diagnostics_enabled = enabled
+  sync_inline_diagnostics(enabled)
+end
+
+set_diagnostics_enabled(vim.g.diagnostics_enabled)
+
+vim.keymap.set('n', '<leader>td', function()
+  local enabled = not vim.diagnostic.is_enabled()
+  set_diagnostics_enabled(enabled)
+  vim.notify(enabled and 'Diagnostics enabled' or 'Diagnostics disabled', vim.log.levels.INFO)
+end, { desc = '[T]oggle [D]iagnostics' })
+
 -- Toggle indent lines
 vim.keymap.set('n', '<leader>ti', function()
   vim.cmd 'IndentTggle'
@@ -213,7 +246,7 @@ end
 vim.keymap.set('n', '<leader>pl', stop_live_preview, { desc = '[P]review: [L]ights out' })
 vim.keymap.set('n', '<leader>pp', pick_live_preview, { desc = '[P]review: [P]ick' })
 
--- [G]it (gitsigns)
+-- [G]it
 local function run_gitsigns_command(subcommand)
   local ok = pcall(vim.cmd, 'Gitsigns ' .. subcommand)
   if not ok then
@@ -244,7 +277,7 @@ vim.keymap.set('n', '<leader>gr', function()
   run_gitsigns_command 'reset_hunk'
 end, { desc = '[G]it: [R]evert hunk' })
 
-vim.keymap.set('n', '<leader>gch', function()
+vim.keymap.set('n', '<leader>gC', function()
   run_gitsigns_command 'reset_buffer'
 end, { desc = '[G]it: [C]lear all [H]unks' })
 

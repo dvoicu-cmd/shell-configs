@@ -34,6 +34,7 @@ Use validation + formatting + headless startup checks instead.
 - Install dependencies (macOS/Linux):
   - `bash dependency.sh`
 - This script installs tools like `git`, `tree-sitter`, `lua-language-server`, and others.
+- `resolve.nvim` conflict diff previews also require the `delta` binary (`brew install git-delta` on macOS).
 
 ### Lint / Formatting
 
