@@ -13,6 +13,7 @@ local mason_servers = {
   'gopls', -- go
   'kotlin_lsp', -- kotlin
   'omnisharp', -- c#
+  'yamlls' -- yaml
 }
 
 -- exclude jdtls from being ran here, there is a config that sets up java elsewhere.

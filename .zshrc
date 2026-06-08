@@ -2,6 +2,11 @@ if [ -x /opt/homebrew/bin/brew ]; then
   eval "$(/opt/homebrew/bin/brew shellenv)"
 fi
 
+# vcpkg
+export VCPKG_ROOT="$HOME/vcpkg"
+export PATH="$VCPKG_ROOT:$PATH"
+export PATH="/opt/homebrew/opt/bison/bin:$PATH"
+
 # Java config
 export JAVA_HOME=$HOME/Library/Java/JavaVirtualMachines/jdk-21.0.2.jdk/Contents/Home
 export ANDROID_HOME=$HOME/Library/Android/sdk

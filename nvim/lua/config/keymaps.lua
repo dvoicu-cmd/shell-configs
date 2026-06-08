@@ -225,8 +225,13 @@ vim.keymap.set('n', '<leader>tc', function()
 end, { desc = '[T]oggle [C]omment continuation' })
 
 -- [P]review
-local function run_live_preview_command(subcommand)
-  local ok = pcall(vim.cmd, 'LivePreview ' .. subcommand)
+local function run_live_preview_command(subcommand, target)
+  local command = 'LivePreview ' .. subcommand
+  if target then
+    command = command .. ' ' .. vim.fn.fnameescape(target)
+  end
+
+  local ok = pcall(vim.cmd, command)
   if not ok then
     vim.notify('live-preview.nvim is not available', vim.log.levels.WARN)
     return false
@@ -243,8 +248,22 @@ local function pick_live_preview()
   run_live_preview_command 'pick'
 end
 
+local function preview_current_buffer()
+  local file_path = vim.api.nvim_buf_get_name(0)
+  if file_path == '' then
+    vim.notify('Current buffer has no file to preview', vim.log.levels.WARN)
+    return
+  end
+
+  if not run_live_preview_command 'close' then
+    return
+  end
+  run_live_preview_command('start', file_path)
+end
+
 vim.keymap.set('n', '<leader>pl', stop_live_preview, { desc = '[P]review: [L]ights out' })
 vim.keymap.set('n', '<leader>pp', pick_live_preview, { desc = '[P]review: [P]ick' })
+vim.keymap.set('n', '<leader>pt', preview_current_buffer, { desc = '[P]review: [T]his' })
 
 -- [G]it
 local function run_gitsigns_command(subcommand)
