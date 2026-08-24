@@ -1,0 +1,172 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "permission": {
+    "bash": "ask",
+    "edit": "ask"
+  },
+  "default_agent": "plan",
+  "agent": {
+    "plan": {
+      "mode": "primary",
+      "description": "Read-only planning mode for context and analysis",
+      "color": "#14b8a6",
+      "tools": {
+        "write": false,
+        "edit": false,
+        "patch": false,
+        "bash": false
+      },
+      "permission": {
+        "read": "allow",
+        "glob": "allow",
+        "grep": "allow",
+        "list": "allow",
+        "edit": "deny",
+        "bash": "deny",
+        "task": "deny",
+        "external_directory": "ask",
+        "lsp": "allow",
+        "skill": "deny",
+        "todowrite": "deny",
+        "todoread": "deny",
+        "question": "allow",
+        "webfetch": "allow",
+        "websearch": "allow",
+        "codesearch": "deny",
+        "doom_loop": "deny"
+      }
+    },
+    "build": {
+      "mode": "primary",
+      "description": "Build mode with prompts before tool use and edits",
+      "color": "#3b82f6",
+      "permission": {
+        "read": "allow",
+        "glob": "allow",
+        "grep": "allow",
+        "list": "allow",
+        "edit": "ask",
+        "bash": "ask",
+        "task": "ask",
+        "external_directory": "ask",
+        "lsp": "allow",
+        "skill": "ask",
+        "todowrite": "ask",
+        "todoread": "allow",
+        "question": "ask",
+        "webfetch": "ask",
+        "websearch": "ask",
+        "codesearch": "ask",
+        "doom_loop": "deny"
+      }
+    },
+    "bypass": {
+      "mode": "primary",
+      "description": "Bypass mode with no prompts for tool use and edits",
+      "color": "#ef4444",
+      "permission": {
+        "read": "allow",
+        "glob": "allow",
+        "grep": "allow",
+        "list": "allow",
+        "edit": "allow",
+        "bash": "allow",
+        "task": "allow",
+        "external_directory": "deny",
+        "lsp": "allow",
+        "skill": "allow",
+        "todowrite": "allow",
+        "todoread": "allow",
+        "question": "allow",
+        "webfetch": "allow",
+        "websearch": "allow",
+        "codesearch": "allow",
+        "doom_loop": "allow"
+      }
+    },
+    "root": {
+      "mode": "primary",
+      "description": "Root mode with unrestricted permissions including external directories",
+      "color": "#9ca3af",
+      "permission": {
+        "read": "allow",
+        "glob": "allow",
+        "grep": "allow",
+        "list": "allow",
+        "edit": "allow",
+        "bash": "allow",
+        "task": "allow",
+        "external_directory": "allow",
+        "lsp": "allow",
+        "skill": "allow",
+        "todowrite": "allow",
+        "todoread": "allow",
+        "question": "allow",
+        "webfetch": "allow",
+        "websearch": "allow",
+        "codesearch": "allow",
+        "doom_loop": "allow"
+      }
+    }
+  },
+  "provider":{
+    "llama.cpp1": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "llama.cpp",
+      "options": {
+        "baseURL": "http://10.18.1.15:8080/v1"
+      },
+      "models": {
+        "ggml-org/gemma-4-26B-A4B-it-GGUF:Q4_K_M": {
+          "name": "gemma-4-24b"
+        }
+      }
+    },
+    "llama.cpp2": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "llama.cpp",
+      "options": {
+        "baseURL": "http://10.18.1.15:8081/v1"
+      },
+      "models": {
+        "ggml-org/gemma-4-26B-A4B-it-GGUF:Q4_K_M": {
+          "name": "gemma-4-24b (Think)"
+        }
+      }
+    },
+    "llama.cpp3": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "llama.cpp",
+      "limit": {
+        "context": 128000,
+        "output": 65536
+      },
+      "options": {
+        "baseURL": "http://10.18.1.15:8082/v1"
+      },
+      "models": {
+        "Jiunsong/supergemma4-26b-uncensored-gguf-v2": {
+          "name": "gemma-4-26b-Uncensored"
+        }
+      }
+    },
+    "lmstudio-office": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "LM Studio - Office",
+      "options": {
+        "baseURL": "http://192.168.2.27:1234/v1"
+      },
+      "models": {
+        "gemma-4-e2b-it": {
+          "name": "Gemma 4 E2B Instruct"
+        },
+        "gemma-4-e4b-it": {
+          "name": "Gemma 4 E4B Instruct"
+        },
+        "google/gemma-4-26b-a4b": {
+          "name": "Gemma 4 26B A4B"
+        }
+      }
+    }
+  }
+}

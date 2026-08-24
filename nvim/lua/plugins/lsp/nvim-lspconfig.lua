@@ -8,12 +8,16 @@ local mason_servers = {
   'ty', -- python
   'jdtls', -- java
   'clangd', -- c/cpp
-  'ts_ls', -- typescript/javascript
+  'ts_ls', -- typescript/javascript for typescript 6.x and older
+  --'tsc', -- typescript/javascript for 7.x and newer
   'rust_analyzer', -- rust
   'gopls', -- go
   'kotlin_lsp', -- kotlin
   'omnisharp', -- c#
-  'yamlls' -- yaml
+  'yamlls', -- yaml
+  'angularls', -- angular language server
+  'glsl_analyzer', -- OpenGL Shading Language/ GL Shader Language
+  'tailwindcss', --tailwindcss framework
 }
 
 -- exclude jdtls from being ran here, there is a config that sets up java elsewhere.
@@ -59,6 +63,19 @@ return {
         filetypes = { 'python' },
         root_markers = { 'pyproject.toml', 'setup.py', 'setup.cfg', 'requirements.txt', 'Pipfile', '.git' },
         settings = {},
+      })
+
+      -- javascript/typescript
+
+      vim.lsp.config('ts_ls', {
+        settings = {
+          javascript = {
+            implicitProjectConfig = {
+              checkJs = true,
+              target = 'ES2022',
+            },
+          },
+        },
       })
 
       -- java

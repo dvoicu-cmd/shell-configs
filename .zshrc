@@ -171,3 +171,7 @@ alias p='echo p p p p p'
 
 # Keep zsh in emacs mode so Esc does not switch into vi command mode.
 bindkey -e
+
+
+# Load Angular CLI autocompletion.
+source <(ng completion script)

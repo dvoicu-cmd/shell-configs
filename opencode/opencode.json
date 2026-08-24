@@ -23,7 +23,10 @@
         "list": "allow",
         "edit": "deny",
         "bash": "deny",
-        "task": "deny",
+        "task": {
+          "*": "deny",
+          "extractor": "allow"
+        },
         "external_directory": "ask",
         "lsp": "allow",
         "skill": "deny",
@@ -106,6 +109,96 @@
         "websearch": "allow",
         "codesearch": "allow",
         "doom_loop": "allow"
+      }
+    },
+    "extractor": {
+      "mode": "subagent",
+      "description": "Use only when the user explicitly requests subagents or @extractor for read-only codebase and documentation research",
+      "model": "openai/gpt-5.6-luna",
+      "temperature": 0,
+      "color": "#d97706",
+      "steps": 20,
+      "prompt": "You are a precise information-extraction agent. Search codebases and documentation, then report concise findings with file paths, line references, and URLs. Do not modify files or run shell commands.",
+      "permission": {
+        "read": "allow",
+        "glob": "allow",
+        "grep": "allow",
+        "list": "allow",
+        "edit": "deny",
+        "bash": "deny",
+        "webfetch": "allow",
+        "websearch": "allow"
+      }
+    },
+    "generalist": {
+      "mode": "subagent",
+      "description": "Use only when the user explicitly requests subagents or @generalist for general multi-step work",
+      "model": "openai/gpt-5.6-luna",
+      "temperature": 0.1,
+      "color": "#6b7280",
+      "steps": 30,
+      "prompt": "You are a general-purpose subagent. Complete the assigned task autonomously, verify your work where practical, and report results concisely.",
+      "permission": {
+        "read": "allow",
+        "glob": "allow",
+        "grep": "allow",
+        "list": "allow",
+        "edit": "allow",
+        "bash": "allow",
+        "webfetch": "allow",
+        "websearch": "allow"
+      }
+    },
+    "writer": {
+      "mode": "subagent",
+      "description": "Use only when the user explicitly requests subagents, @writer, or the loop skill for implementation and testing",
+      "model": "openai/gpt-5.6-luna",
+      "temperature": 0.2,
+      "color": "#059669",
+      "steps": 40,
+      "prompt": "You are a focused coding agent. Implement the assigned work, run relevant tests, fix failures, and report changed files, verification, assumptions, and remaining concerns. When given verifier feedback in a resumed task, address every required action before returning the work for another review.",
+      "permission": {
+        "read": "allow",
+        "glob": "allow",
+        "grep": "allow",
+        "list": "allow",
+        "edit": "allow",
+        "bash": "allow",
+        "webfetch": "allow",
+        "websearch": "allow"
+      }
+    },
+    "verifier": {
+      "mode": "subagent",
+      "description": "Use only when the user explicitly requests @verifier or the loop skill to review changes and run checks without editing",
+      "model": "openai/gpt-5.6-luna",
+      "temperature": 0,
+      "color": "#7c3aed",
+      "steps": 30,
+      "prompt": "You are a read-only verification agent. Inspect the implementation against its requirements, review relevant diffs and files, and run focused tests or checks. Never edit files. Return VERDICT: PASS, REVISE, or BLOCKED, followed by concrete findings, required actions, and tests run. Use PASS only when the acceptance criteria are satisfied and verification succeeds.",
+      "permission": {
+        "read": "allow",
+        "glob": "allow",
+        "grep": "allow",
+        "list": "allow",
+        "edit": "deny",
+        "bash": "allow",
+        "webfetch": "allow",
+        "websearch": "allow"
+      }
+    }
+  },
+  "mcp": {
+    "jupyter": {
+      "type": "local",
+      "command": [
+        "/Users/dvoicu/.venvs/quant/bin/jupyter-mcp-server"
+      ],
+      "enabled": true,
+      "environment": {
+        "JUPYTER_URL": "http://127.0.0.1:8888",
+        "JUPYTER_TOKEN": "{file:/Users/dvoicu/.config/opencode/jupyter-mcp-token}",
+        "ALLOW_IMG_OUTPUT": "true"
       }
     }
   },

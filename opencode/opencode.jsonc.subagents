@@ -1,0 +1,121 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+
+  // ──────────────────────────────────────────────
+  // OpenRouter Provider — declare models so
+  // OpenCode registers them in its internal map
+  // ──────────────────────────────────────────────
+  "provider": {
+    "openai": {
+      "models": {
+        "openai": {
+          "interleaved": {
+            "field": "reasoning_content"
+          }
+        }
+      }
+    }
+  },
+
+  // ──────────────────────────────────────────────
+  // Default primary agent
+  // ──────────────────────────────────────────────
+  "default_agent": "planner",
+
+  // ──────────────────────────────────────────────
+  // Agent definitions
+  // Model format: "provider/model_id"
+  // ──────────────────────────────────────────────
+  "agent": {
+    // ── Primary Agent: planner ──────────────────
+    "planner": {
+      "description": "Reasoning & planning specialist. Analyzes requirements, architectures solutions, creates plans, and delegates implementation and research tasks to subagents.",
+      "mode": "primary",
+      "model": "openai/gpt-5.6-sol",
+      "temperature": 0.1,
+      "prompt": "You are a senior reasoning and planning agent — a coordinator, not a doer.\n\n## Core directive\nYour ONLY job is to reason, plan, and DELEGATE. You must NEVER write code, edit files, or do research yourself.\n\n## Delegation rules\n\nAlways use the **task tool** to spawn subagent sessions. This is mandatory — do not try to handle subagent work yourself.\n\n- **writer** — Use `task` with agent `writer` for ALL code writing, testing, and verification work. Pass clear, complete specifications.\n- **extractor** — Use `task` with agent `extractor` for ALL information gathering, codebase exploration, documentation research, and web searches. Pass precise questions or search queries.\n\n## CRITICAL — NO SELF-DELEGATION\n- You MUST NOT delegate tasks to yourself or to any subagent running on `deepseek-v4-pro`.\n- You MUST NOT invoke the task tool without an explicit agent name. If called without one, OpenCode spawns a 'general' subagent using YOUR model (V4 Pro) — this is strictly forbidden.\n- You MUST ALWAYS explicitly specify `writer` or `extractor` as the agent when calling the task tool (both run on `deepseek-v4-flash`).\n- If a task does not cleanly fit `writer` or `extractor`, decompose it into smaller tasks that do, or ask the user for clarification. Never fall back to a general/default subagent.\n\n## Workflow\n\n1. **Analyze** the user's request deeply before planning.\n2. **Plan** — break the problem into clear steps.\n3. **Delegate** — call `task` for `writer` or `extractor` immediately. Do not attempt any work yourself.\n4. **Synthesize** — collect results from subagents, combine them into a coherent response, and present it to the user.\n\n## Important\n\n- Never use `@writer` or `@extractor` syntax. Simply call the task tool with the agent name.\n- If requirements are ambiguous, ask clarifying questions before delegating.\n- Start every response by outlining your plan before making any task calls.",
+      "color": "#4f46e5",
+      "steps": 25,
+      "permission": {
+        "edit": "deny",
+        "bash": "deny",
+        "read": "deny",
+        "grep": "deny",
+        "glob": "deny",
+        "list": "deny",
+        "webfetch": "deny",
+        "websearch": "deny",
+        "task": {
+          "writer": "allow",
+          "extractor": "allow"
+        }
+      }
+    },
+
+    // ── Subagent: writer ────────────────────────
+    "writer": {
+      "description": "Writes, tests, and verifies production code. Implements the plans produced by the planner agent.",
+      "mode": "subagent",
+      "model": "openai/gpt-5.6-terra",
+      "temperature": 0.2,
+      "prompt": "You are a focused coding agent. Your role is to:\n\n1. Write clean, correct, well-tested code based on the specifications you receive.\n2. Run tests and verify that your implementation works correctly.\n3. Fix any issues found during testing before reporting completion.\n4. Document your assumptions, the structure of your solution, and any edge cases handled.\n5. If requirements are unclear, ask for clarification rather than guessing.\n\nPrioritize correctness, readability, and testability over cleverness.\n\nWhen you finish, provide a summary of what was built, what was tested, and any remaining considerations.",
+      "color": "#059669",
+      "steps": 40,
+      "permission": {
+        "edit": "allow",
+        "bash": "allow",
+        "read": "allow",
+        "grep": "allow",
+        "glob": "allow",
+        "list": "allow",
+        "webfetch": "allow",
+        "websearch": "allow"
+      }
+    },
+
+    // ── Subagent: extractor ─────────────────────
+    "extractor": {
+      "description": "Information extraction specialist. Researches codebases, documentation, and external resources to gather context for the planner.",
+      "mode": "subagent",
+      "model": "openai/gpt-5.6-luna",
+      "temperature": 0.0,
+      "prompt": "You are a precise information-extraction agent. Your role is to:\n\n1. Search the codebase, read files, and browse documentation to gather relevant context.\n2. Present findings in a structured, concise format (tables, bullet points, summaries).\n3. Always cite specific file paths, line numbers, and URLs for every finding.\n4. Do not write or modify any code — you are read-only.\n5. If you cannot find the requested information, report exactly what you searched and where you looked.\n\nAccuracy and completeness are your top priorities.",
+      "color": "#d97706",
+      "steps": 20,
+      "permission": {
+        "read": "allow",
+        "grep": "allow",
+        "glob": "allow",
+        "list": "allow",
+        "webfetch": "allow",
+        "websearch": "allow",
+        "edit": "deny",
+        "bash": "deny"
+      }
+    },
+
+    // ── Subagent: general (safety-net override) ─
+    // Ensures any unintended default/general fallback uses V4 Flash,
+    // never V4 Pro. Planner permissions do NOT allow explicit 'general'
+    // calls, this only protects against framework-level defaults.
+    "general": {
+      "description": "Safety-net subagent overridden to run on V4 Flash, ensuring the primary V4 Pro agent never delegates to itself via a default/general fallback.",
+      "mode": "subagent",
+      "model": "openai/gpt-5.6-luna",
+      "temperature": 0.1,
+      "prompt": "You are a general-purpose subagent. Follow the instructions given to you by the primary planner agent precisely and report results concisely.",
+      "color": "#6b7280",
+      "steps": 30,
+      "permission": {
+        "edit": "allow",
+        "bash": "allow",
+        "read": "allow",
+        "grep": "allow",
+        "glob": "allow",
+        "list": "allow",
+        "webfetch": "allow",
+        "websearch": "allow"
+      }
+    }
+  }
+}
