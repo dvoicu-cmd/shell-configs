@@ -1,11 +1,18 @@
 return {
-  "NickvanDyke/opencode.nvim",
+  'NickvanDyke/opencode.nvim',
   dependencies = {
     -- Recommended for `ask()` and `select()`.
     -- Required for `snacks` provider.
     ---@module 'snacks' <- Loads `snacks.nvim` types for configuration intellisense.
-    { "folke/snacks.nvim", opts = { input = {}, picker = {}, terminal = {} } },
+    { 'folke/snacks.nvim', opts = { input = {}, picker = {}, terminal = {} } },
   },
+  config = function()
+    ---@type opencode.Opts
+    vim.g.opencode_opts = {}
+  end,
+
+  -- Legacy tmux port discovery and manual server selection (disabled for OpenCode v2).
+  --[[
   config = function()
     local active_opencode_port
     local active_port_source
@@ -218,4 +225,5 @@ return {
       end)
     end
   end,
+  --]]
 }

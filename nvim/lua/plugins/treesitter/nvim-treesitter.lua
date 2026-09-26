@@ -37,6 +37,10 @@ return {
       'kotlin',
       'javascript',
       'typescript',
+      'tsx',
+      'html',
+      'latex',
+      'bibtex',
     }
 
     local site_parser_dir = vim.fn.stdpath 'data' .. '/site/parser/'
@@ -74,7 +78,10 @@ return {
           return
         end
 
-        pcall(vim.treesitter.start, event.buf)
+        local started = pcall(vim.treesitter.start, event.buf)
+        if started and (event.match == 'html' or event.match == 'javascriptreact' or event.match == 'typescriptreact') then
+          vim.bo[event.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+        end
       end,
     })
 

@@ -1,5 +1,6 @@
 {
   "$schema": "https://opencode.ai/config.json",
+  "theme": "system",
   "permission": {
     "bash": "ask",
     "edit": "ask"
@@ -194,7 +195,7 @@
       "command": [
         "/Users/dvoicu/.venvs/quant/bin/jupyter-mcp-server"
       ],
-      "enabled": true,
+      "enabled": false,
       "environment": {
         "JUPYTER_URL": "http://127.0.0.1:8888",
         "JUPYTER_TOKEN": "{file:/Users/dvoicu/.config/opencode/jupyter-mcp-token}",

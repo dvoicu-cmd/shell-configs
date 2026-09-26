@@ -8,8 +8,8 @@ local mason_servers = {
   'ty', -- python
   'jdtls', -- java
   'clangd', -- c/cpp
-  'ts_ls', -- typescript/javascript for typescript 6.x and older
-  --'tsc', -- typescript/javascript for 7.x and newer
+  --'ts_ls', -- typescript/javascript for typescript 6.x and older
+  'tsc', -- typescript/javascript for 7.x and newer
   'rust_analyzer', -- rust
   'gopls', -- go
   'kotlin_lsp', -- kotlin
@@ -18,6 +18,8 @@ local mason_servers = {
   'angularls', -- angular language server
   'glsl_analyzer', -- OpenGL Shading Language/ GL Shader Language
   'tailwindcss', --tailwindcss framework
+  'cssls', -- css langauge server
+  'texlab', -- LaTeX
 }
 
 -- exclude jdtls from being ran here, there is a config that sets up java elsewhere.
@@ -29,7 +31,15 @@ return {
   {
     'neovim/nvim-lspconfig',
     dependencies = {
-      { { 'mason-org/mason.nvim', dependencies = { 'mason-org/mason-lspconfig.nvim' } } },
+      {
+        {
+          'mason-org/mason.nvim',
+          dependencies = {
+            'mason-org/mason-lspconfig.nvim',
+            'WhoIsSethDaniel/mason-tool-installer.nvim',
+          },
+        },
+      },
       { 'saghen/blink.cmp' },
       { 'j-hui/fidget.nvim', opts = {} },
       { 'mfussenegger/nvim-jdtls' },
@@ -41,6 +51,7 @@ return {
     -- Additional configuration for language servers that mason doesn't handle or that require special setup.
     config = function()
       require('mason').setup()
+      require('mason-tool-installer').setup { ensure_installed = { 'latexindent' } }
       require('mason-lspconfig').setup { ensure_installed = mason_servers } --auto install language servers if not done so.
 
       -- lua
@@ -67,13 +78,33 @@ return {
 
       -- javascript/typescript
 
-      vim.lsp.config('ts_ls', {
+      -- vim.lsp.config('ts_ls', {
+      --   settings = {
+      --     javascript = {
+      --       implicitProjectConfig = {
+      --         checkJs = true,
+      --         target = 'ES2022',
+      --       },
+      --     },
+      --   },
+
+      vim.lsp.config('tsc', {
+        cmd = { 'tsc', '--lsp', '--stdio' },
+        filetypes = { 'javascript', 'javascriptreact', 'typescript', 'typescriptreact' },
+        root_markers = { 'tsconfig.json', 'jsconfig.json', 'package.json', '.git' },
+      })
+
+      -- LaTeX
+
+      vim.lsp.config('texlab', {
         settings = {
-          javascript = {
-            implicitProjectConfig = {
-              checkJs = true,
-              target = 'ES2022',
+          texlab = {
+            build = {
+              onSave = false,
+              forwardSearchAfter = false,
             },
+            latexFormatter = 'latexindent',
+            bibtexFormatter = 'texlab',
           },
         },
       })

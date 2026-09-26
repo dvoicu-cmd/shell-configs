@@ -1,0 +1,35 @@
+{
+  "$schema": "https://opencode.ai/v2/cli.json",
+  "theme": {
+    "name": "system",
+    "mode": "dark"
+  },
+  "keybinds": {
+    "leader": "ctrl+space",
+    "app.exit": "ctrl+c,<leader>q",
+    "agent.cycle": "tab",
+    "agent.cycle.reverse": "shift+tab",
+    "session.message.next": "ctrl+alt+down",
+    "session.messages_last_user": "ctrl+alt+up",
+    "input.newline": "alt+return",
+    "input.delete.to.line.end": "none",
+    "input.delete.to.line.start": "ctrl+u,super+backspace",
+    "input.delete": "none"
+  },
+  "diffs": {
+    "wrap": "word"
+  },
+  "session": {
+    "sidebar": "hide",
+    "scrollbar": false,
+    "thinking": "show"
+  },
+  "animations": false,
+  "tabs": {
+    "mode": "off"
+  },
+  "terminal": {
+    "title": true,
+    "copy": "select"
+  }
+}

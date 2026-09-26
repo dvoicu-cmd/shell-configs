@@ -309,6 +309,8 @@ vim.keymap.set('n', '<leader>gd', function()
 end, { desc = '[G]it: [D]iff this' })
 
 -- [A]I (opencode)
+-- Legacy custom OpenCode mappings (tmux port selection is no longer needed in v2).
+--[[
 local function set_opencode_keymaps()
   -- Primary ask
   vim.keymap.set({ 'n', 'x' }, '<leader>aa', function()
@@ -361,3 +363,21 @@ local function set_opencode_keymaps()
 end
 
 set_opencode_keymaps()
+--]]
+
+-- OpenCode v2 discovers the shared server automatically; open its TUI to create or resume a session.
+vim.keymap.set({ 'n', 'x' }, '<leader>aa', function()
+  require('opencode').ask '@this: '
+end, { desc = '[A]I: [A]sk OpenCode' })
+
+vim.keymap.set('n', '<leader>an', function()
+  vim.cmd 'vsplit term://opencode'
+end, { desc = '[A]I: [N]ew OpenCode session' })
+
+vim.keymap.set('n', '<leader>al', function()
+  require('opencode').select()
+end, { desc = '[A]I: [L]ist OpenCode actions' })
+
+vim.keymap.set('n', '<leader>ap', function()
+  vim.cmd 'vsplit term://opencode --continue'
+end, { desc = '[A]I: OpenCode session [P]ane' })
