@@ -49,6 +49,16 @@ return {
       lualine_b = { 'branch', 'diff' },
       lualine_c = { 'filename' },
       lualine_x = {
+        {
+          function()
+            if vim.g.opencode_session_directory ~= vim.fn.getcwd() then
+              return ''
+            end
+            local name = vim.g.opencode_session_name
+            local agent = vim.g.opencode_session_agent
+            return name and ('OC: ' .. vim.fn.strcharpart(name, 0, 28) .. (agent and (' [' .. agent .. ']') or '')) or ''
+          end,
+        },
         { 'diagnostics', sources = { 'nvim_diagnostic' } },
         'filetype',
       },
@@ -76,16 +86,16 @@ return {
             local profile = vim.g.lualine_face_profile
             local faces = profiles[profile]
             local mode = vim.fn.mode()
-            if mode:match('^[vV\22]') then
+            if mode:match '^[vV\22]' then
               return faces.visual
             end
-            if mode:match('^R') then
+            if mode:match '^R' then
               return faces.replace
             end
-            if mode:match('^i') then
+            if mode:match '^i' then
               return faces.insert
             end
-            if mode:match('^c') then
+            if mode:match '^c' then
               return faces.command
             end
             return faces.normal

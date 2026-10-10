@@ -24,6 +24,8 @@ Follow these conventions unless a user request explicitly overrides them.
 - `lua/plugins/treesitter/*.lua`: Treesitter plugin specs.
 - `lua/plugins/ai/*.lua`: AI plugin integration.
 
+OpenCode: `<leader>as` selects a root session for Neovim's current directory; `<leader>aa` asks that session, with its name shown in the Ask popup and its name/agent in lualine. Ask logs the agent and full model, saves all modified file buffers before opening the popup and again before sending, and refuses to send if saving fails. `<leader>an` / `:OpencodeAskNew` queries primary agents and enabled models, orders its agent/model/variant pickers by recent sessions in the current directory, creates a session with the chosen values, and opens Ask. `<leader>ac` / `:OpencodeSessionChange` uses the same pickers to switch the selected session's agent/model/variant, keeping its current choices first. No session is implicitly selected. Ask verifies the session's agent and model before sending; the large model catalog is fetched asynchronously outside the plugin's response parser.
+
 ## Build / Lint / Test Commands
 
 There is no compile/build step in this repo in the traditional sense.

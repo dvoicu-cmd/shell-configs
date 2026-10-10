@@ -308,76 +308,10 @@ vim.keymap.set('n', '<leader>gd', function()
   run_gitsigns_command 'diffthis'
 end, { desc = '[G]it: [D]iff this' })
 
--- [A]I (opencode)
--- Legacy custom OpenCode mappings (tmux port selection is no longer needed in v2).
---[[
-local function set_opencode_keymaps()
-  -- Primary ask
-  vim.keymap.set({ 'n', 'x' }, '<leader>aa', function()
-    if vim.bo.buftype == '' and vim.api.nvim_buf_get_name(0) ~= '' then
-      local ok = pcall(vim.cmd, 'silent update')
-      if not ok then
-        vim.notify('Could not save current buffer before opencode ask', vim.log.levels.WARN)
-        return
-      end
-    end
-    vim.notify 'Saved current buffer. Ensure to save other buffers when being agentic.'
-    require('opencode').ask('@this: ', { submit = true })
-  end, { desc = '[A]I: [A]sk opencode' })
-
-  -- Agent/session controls
-  vim.keymap.set('n', '<leader>an', function()
-    require('opencode').command 'session.new'
-  end, { desc = '[A]I: [N]ew session' })
-  vim.keymap.set('n', '<leader>al', function()
-    require('opencode').select_server()
-  end, { desc = '[A]I: [L]ist Opencode exports' })
-  vim.keymap.set('n', '<leader>ap', function()
-    local current_port = vim.g.opencode_opts and vim.g.opencode_opts.server and vim.g.opencode_opts.server.port
-
-    vim.ui.input({
-      prompt = 'Opencode port: ',
-      default = current_port and tostring(current_port) or '',
-    }, function(input)
-      if not input then
-        return
-      end
-
-      local trimmed = vim.trim(input)
-      if trimmed == '' then
-        return
-      end
-
-      local port = tonumber(trimmed)
-      if not port or port < 1 or port > 65535 or port ~= math.floor(port) then
-        vim.notify('Invalid port. Expected an integer between 1 and 65535.', vim.log.levels.ERROR)
-        return
-      end
-
-      local ok = pcall(vim.api.nvim_cmd, { cmd = 'OpencodeSetPort', args = { tostring(port) } }, {})
-      if not ok then
-        vim.notify('Could not set opencode port', vim.log.levels.ERROR)
-      end
-    end)
-  end, { desc = '[A]I: set [P]ort' })
-end
-
-set_opencode_keymaps()
---]]
-
--- OpenCode v2 discovers the shared server automatically; open its TUI to create or resume a session.
 vim.keymap.set({ 'n', 'x' }, '<leader>aa', function()
   require('opencode').ask '@this: '
-end, { desc = '[A]I: [A]sk OpenCode' })
+end, { desc = 'Ask OpenCode' })
 
-vim.keymap.set('n', '<leader>an', function()
-  vim.cmd 'vsplit term://opencode'
-end, { desc = '[A]I: [N]ew OpenCode session' })
-
-vim.keymap.set('n', '<leader>al', function()
-  require('opencode').select()
-end, { desc = '[A]I: [L]ist OpenCode actions' })
-
-vim.keymap.set('n', '<leader>ap', function()
-  vim.cmd 'vsplit term://opencode --continue'
-end, { desc = '[A]I: OpenCode session [P]ane' })
+vim.keymap.set('n', '<leader>as', '<cmd>OpencodeSessionSelect<CR>', { desc = 'Select OpenCode session' })
+vim.keymap.set('n', '<leader>an', '<cmd>OpencodeAskNew<CR>', { desc = 'Ask in new OpenCode session' })
+vim.keymap.set('n', '<leader>ac', '<cmd>OpencodeSessionChange<CR>', { desc = 'Change OpenCode session agent and model' })

@@ -203,64 +203,13 @@
       }
     }
   },
-  "provider":{
-    "llama.cpp1": {
-      "npm": "@ai-sdk/openai-compatible",
-      "name": "llama.cpp",
-      "options": {
-        "baseURL": "http://10.18.1.15:8080/v1"
+  "providers": {
+    "lmstudio": {
+      "name": "LM Studio",
+      "settings": {
+        "baseURL": "http://10.18.1.15:1234/v1",
+        "apiKey": "{env:LM_API_TOKEN}"
       },
-      "models": {
-        "ggml-org/gemma-4-26B-A4B-it-GGUF:Q4_K_M": {
-          "name": "gemma-4-24b"
-        }
-      }
-    },
-    "llama.cpp2": {
-      "npm": "@ai-sdk/openai-compatible",
-      "name": "llama.cpp",
-      "options": {
-        "baseURL": "http://10.18.1.15:8081/v1"
-      },
-      "models": {
-        "ggml-org/gemma-4-26B-A4B-it-GGUF:Q4_K_M": {
-          "name": "gemma-4-24b (Think)"
-        }
-      }
-    },
-    "llama.cpp3": {
-      "npm": "@ai-sdk/openai-compatible",
-      "name": "llama.cpp",
-      "limit": {
-        "context": 128000,
-        "output": 65536
-      },
-      "options": {
-        "baseURL": "http://10.18.1.15:8082/v1"
-      },
-      "models": {
-        "Jiunsong/supergemma4-26b-uncensored-gguf-v2": {
-          "name": "gemma-4-26b-Uncensored"
-        }
-      }
-    },
-    "lmstudio-office": {
-      "npm": "@ai-sdk/openai-compatible",
-      "name": "LM Studio - Office",
-      "options": {
-        "baseURL": "http://192.168.2.27:1234/v1"
-      },
-      "models": {
-        "gemma-4-e2b-it": {
-          "name": "Gemma 4 E2B Instruct"
-        },
-        "gemma-4-e4b-it": {
-          "name": "Gemma 4 E4B Instruct"
-        },
-        "google/gemma-4-26b-a4b": {
-          "name": "Gemma 4 26B A4B"
-        }
-      }
     }
   }
 }

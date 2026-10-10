@@ -53,6 +53,14 @@ echo "$(cat $ASCII_ART)"
 export PATH=/Users/dvoicu/.opencode/bin:$PATH
 export OPENCODE_PORT="${OPENCODE_PORT:-4100}"
 
+# Load private environment variables for OpenCode and its background service.
+opencode() (
+  set -a
+  source "$HOME/.config/opencode/.env" || exit
+  set +a
+  command opencode "$@"
+)
+
 if [[ -n "$TMUX" ]]; then
   tmux set-option -gq @opencode_port "$OPENCODE_PORT"
   tmux set-environment -g OPENCODE_PORT "$OPENCODE_PORT"
